@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="referrer" content="no-referrer">
+<title>Integrated Musculoskeletal Anatomy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=Literata:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------------------------------------------------------------
+   Muscle table, shared stylesheet
+   Design tokens live in :root. Nerve group colours are generated at
+   runtime from each module's own colour list.
+   --------------------------------------------------------------- */
+
+:root{
+  --ink:#16191c; --ink2:#4a5058; --ink3:#858c93;
+  --paper:#f3f5f1; --panel:#ffffff; --rule:#dde1da; --rule2:#c3c9bf;
+  --ok:#1f6f4a; --okbg:#e3efe6; --okline:#8fc0a2;
+  --part:#8a5d00; --partbg:#faeed3; --partline:#ddb862;
+  --miss:#a32f2a; --missbg:#f7e2e0; --missline:#dda19c;
+  --disp:'Bricolage Grotesque',system-ui,sans-serif;
+  --ser:'Literata',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--disp);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:0 24px 80px}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- header ---------- */
+header{border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:20}
+.hbar{max-width:1060px;margin:0 auto;padding:14px 24px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.02em;margin:0}
+.brand em{font-style:normal;color:var(--ink3);font-weight:400}
+.count{font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:.02em}
+.modes{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+.modes button{background:none;border:1px solid transparent;border-radius:999px;padding:6px 13px;font-size:14px;color:var(--ink2)}
+.modes button:hover{background:#e9ece5}
+.modes button[aria-current="true"]{background:var(--ink);color:#fff}
+
+/* ---------- filter row ---------- */
+.filters{border-bottom:1px solid var(--rule);background:var(--paper)}
+.frow{max-width:1060px;margin:0 auto;padding:10px 24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.flabel{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-right:2px}
+.chip{background:none;border:1px solid var(--rule2);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink2)}
+.chip:hover{border-color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .n{font-family:var(--mono);font-size:11px;opacity:.65;margin-left:5px}
+
+/* ---------- generic ---------- */
+.eyebrow{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin:0 0 6px}
+h2{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--ink2);font-size:15px;margin:0 0 24px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:2px}
+.btn{background:var(--panel);border:1px solid var(--rule2);border-radius:2px;padding:9px 16px;font-size:14px;color:var(--ink)}
+.btn:hover{border-color:var(--ink);background:#fff}
+.btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.solid:hover{background:#000}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.sm{padding:6px 12px;font-size:13px}
+input[type=text]{font:inherit;font-size:14px;width:100%;padding:8px 10px;border:1px solid var(--rule2);border-radius:2px;background:#fff;color:var(--ink)}
+input[type=text]:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px #16191c14}
+.mono{font-family:var(--mono)}
+
+/* cord ribbon */
+.rib{width:5px;flex:none;border-radius:2px 0 0 2px}
+.cdot{width:9px;height:9px;border-radius:50%;display:inline-block;vertical-align:0}
+
+/* ---------- home ---------- */
+.hero{padding:44px 0 30px;border-bottom:1px solid var(--rule);margin-bottom:28px}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 12px;max-width:15ch}
+.hero p{font-family:var(--ser);font-size:17px;color:var(--ink2);max-width:56ch;margin:0}
+.modegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:12px;margin-bottom:32px}
+.modecard{display:flex;text-align:left;background:var(--panel);border:1px solid var(--rule);border-radius:2px;padding:0;overflow:hidden}
+.modecard:hover{border-color:var(--ink)}
+.modecard .body{padding:16px 18px}
+.modecard .k{font-family:var(--mono);font-size:11px;color:var(--ink3);letter-spacing:.08em}
+.modecard .t{font-size:17px;font-weight:500;margin:6px 0 4px;letter-spacing:-.01em}
+.modecard .d{font-size:13.5px;color:var(--ink2);line-height:1.45}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:32px}
+.stat{background:var(--panel);padding:14px 16px}
+.stat .l{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)}
+.stat .v{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:2px}
+.legend{border-top:1px solid var(--rule);padding-top:20px}
+.legend ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 20px}
+.legend li{font-size:13.5px;color:var(--ink2);display:flex;gap:9px;align-items:baseline}
+.legend b{color:var(--ink);font-weight:500}
+
+/* ---------- table mode ---------- */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);text-align:left;font-weight:400;padding:0 10px 8px;border-bottom:1px solid var(--rule2)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl tr.grp td{background:#eaede5;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink2);padding:7px 10px;border-bottom:1px solid var(--rule2)}
+.mname{font-weight:500;font-size:14.5px;display:flex;gap:9px;align-items:stretch;min-height:34px}
+.mname span{padding-top:7px}
+.fb{font-size:12px;line-height:1.45;margin-top:5px;padding:5px 8px;border-radius:2px}
+.fb.ok{background:var(--okbg);color:var(--ok)} .fb.part{background:var(--partbg);color:var(--part)}
+.fb.miss{background:var(--missbg);color:var(--miss)}
+input.ok{border-color:var(--okline);background:#f6fbf7} input.part{border-color:var(--partline);background:#fefbf3}
+input.miss{border-color:var(--missline);background:#fdf7f6}
+.tactions{display:flex;gap:8px;align-items:center;margin:18px 0 0;flex-wrap:wrap}
+.score{font-family:var(--mono);font-size:13px;color:var(--ink2);margin-left:auto}
+
+/* ---------- flashcard ---------- */
+.stage{max-width:640px;margin:0 auto}
+.fcard{display:flex;min-height:300px;margin-bottom:16px}
+.fcard .body{padding:26px 28px;flex:1}
+.fcard h3{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:8px 0 20px;line-height:1.05}
+.field{margin-bottom:15px}
+.field .l{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:2px}
+.field .v{font-size:16.5px;font-family:var(--ser)}
+.hidden-v{color:var(--ink3);font-style:italic;font-family:var(--ser)}
+.mnem{font-family:var(--ser);font-style:italic;font-size:15px;border-left:2px solid var(--rule2);padding-left:12px;color:var(--ink2);margin-top:18px}
+.navrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prog{height:2px;background:var(--rule);margin-bottom:20px}
+.prog div{height:2px;background:var(--ink)}
+
+/* ---------- vignette ---------- */
+.vig{font-family:var(--ser);font-size:19px;line-height:1.55;margin:10px 0 22px;max-width:60ch}
+.opts{display:grid;gap:8px;max-width:640px}
+.opt{text-align:left;background:var(--panel);border:1px solid var(--rule2);border-radius:2px;padding:12px 15px;font-size:15px;display:flex;gap:11px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .kx{font-family:var(--mono);font-size:11px;color:var(--ink3);border:1px solid var(--rule2);border-radius:2px;width:19px;height:19px;display:grid;place-items:center;flex:none}
+.opt.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.opt.no{border-color:var(--miss);background:var(--missbg);color:var(--miss)}
+.expl{border-top:1px solid var(--rule);margin-top:20px;padding-top:14px;font-family:var(--ser);font-size:15.5px;color:var(--ink2);max-width:62ch;line-height:1.6}
+.expl b{color:var(--ink);font-weight:500;font-family:var(--disp)}
+
+/* ---------- nerve-first ---------- */
+.picks{display:flex;flex-wrap:wrap;gap:8px;max-width:760px;margin-bottom:20px}
+.pick{background:var(--panel);border:1px solid var(--rule2);border-radius:999px;padding:7px 15px;font-size:14px}
+.pick:hover:not(:disabled){border-color:var(--ink)}
+.pick[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pick.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.pick.no{background:var(--missbg);border-color:var(--miss);color:var(--miss)}
+.pick.missed{border-style:dashed;border-color:var(--ok);color:var(--ok)}
+
+/* ---------- group mode ---------- */
+body.group{background:#111417;color:#f2f3ef}
+body.group header,body.group .filters{display:none}
+body.group .wrap{max-width:none;padding:0}
+.gstage{min-height:calc(100vh - 52px);display:flex;flex-direction:column;padding:38px 54px 26px}
+.gtop{display:flex;align-items:baseline;gap:14px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8b9298}
+.gmid{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1400px;width:100%;margin:0 auto}
+.gq{font-family:var(--ser);font-size:clamp(28px,4.4vw,54px);line-height:1.25;margin:0 0 34px;max-width:24ch}
+.ga{border-left:6px solid;padding:4px 0 4px 24px}
+.ga .m{font-size:clamp(28px,4vw,50px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.ga .n{font-size:clamp(17px,2vw,26px);color:#b9c0c5;margin-top:8px}
+.ga .x{font-family:var(--ser);font-style:italic;font-size:clamp(15px,1.6vw,21px);color:#8b9298;margin-top:14px}
+.gbot{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:12px;color:#6f767c;letter-spacing:.06em}
+.gbtn{background:none;border:1px solid #3a4147;color:#e6e8e4;border-radius:2px;padding:8px 15px;font-size:13px}
+.gbtn:hover{border-color:#8b9298}
+.gwait{color:#6f767c;font-family:var(--mono);font-size:clamp(14px,1.6vw,20px);letter-spacing:.06em}
+
+.empty{padding:40px 0;color:var(--ink2);font-family:var(--ser);font-size:16px}
+
+footer{border-top:1px solid var(--rule);margin-top:8px}
+.frow2{max-width:1060px;margin:0 auto;padding:18px 24px 26px;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--ink3)}
+body.group footer{border-top:1px solid #2a3036;margin-top:0}
+body.group .frow2{max-width:none;padding:14px 54px 18px;color:#5f666c}
+@media (max-width:640px){
+  .wrap{padding:0 16px 60px} .hbar,.frow{padding-left:16px;padding-right:16px}
+  .tbl thead{display:none}
+  .tbl td{display:block;border:none;padding:2px 0}
+  .tbl tr.mrow{display:block;border-bottom:1px solid var(--rule);padding:12px 0}
+  .gstage{padding:24px}
+  .frow2{padding-left:16px;padding-right:16px}
+  body.group .frow2{padding-left:24px;padding-right:24px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .modecard,.chip,.opt,.pick{transition:border-color .12s ease,background .12s ease}
+}
+
+
+/* ---------- module switcher ---------- */
+.modnav{display:flex;gap:4px;flex-wrap:wrap}
+.modnav button{background:none;border:1px solid var(--rule2);border-radius:999px;padding:5px 13px;font-size:13.5px;color:var(--ink2)}
+.modnav button:hover{border-color:var(--ink)}
+.modnav button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ---------- lesions ---------- */
+.rib.ulimb{background:#2c5893}
+.rib.llimb{background:#1a6a60}
+.cdot.ulimb{background:#2c5893}
+.cdot.llimb{background:#1a6a60}
+.lsyn{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0 0 4px;max-width:60ch}
+.lcause{font-family:var(--ser);font-size:15px;color:var(--ink2);margin:0 0 14px;max-width:62ch;line-height:1.55}
+.lq{font-size:16px;font-weight:500;margin:20px 0 12px;max-width:60ch}
+.lfacts{display:grid;gap:12px;margin:14px 0 4px;max-width:70ch}
+.lf .l{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px}
+.lf .v{font-size:15px;line-height:1.55;color:var(--ink)}
+.lf .v ul{margin:0;padding-left:18px}
+.lf .v li{margin-bottom:3px}
+.lcard{display:flex;margin:0 0 14px}
+.lcard .body{padding:20px 22px;flex:1}
+.lcard h3{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px;line-height:1.15}
+.lcard.browse{max-width:820px}
+.lnerves{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:7px 20px}
+.lnerves li{font-size:13.5px;color:var(--ink2);display:flex;gap:9px;align-items:baseline}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <h1 class="brand">Integrated Musculoskeletal Anatomy</h1>
+    <nav class="modnav" id="modnav" aria-label="Modules"></nav>
+    <span class="count" id="hcount"></span>
+    <nav class="modes" id="modes" aria-label="Study modes"></nav>
+  </div>
+</header>
+<div class="filters" id="filters">
+  <div class="frow">
+    <span class="flabel">Filter</span>
+    <span id="chips" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+    <button class="btn sm" id="reset" style="margin-left:auto">Reset progress</button>
+  </div>
+</div>
+<main class="wrap" id="main"></main>
+<footer><div class="frow2">&copy; Dhruv Sitapara 2026</div></footer>
+
+<script>
+/* ---------------------------------------------------------------
+   Muscle table engine
+   Generic quiz engine. Contains no anatomy of its own. Each module
+   registers its own content and everything below drives off that.
+
+   Modules register themselves below, then MT.start() boots the app.
+   --------------------------------------------------------------- */
+(function(){
+'use strict';
+
+var MT = window.MT = window.MT || {};
+var DEF=null, MUS=[], REGS=[], CORDS={};
+
+/* normalise every muscle once, so each module can stay terse */
+MT.normalize=function(cfg){
+  cfg.muscles.forEach(function(m){
+    m.layer = m.layer || m.reg[0];
+    m.tags  = m.tags  || [];
+    m.acts  = m.acts.map(function(a){
+      if(Object.prototype.toString.call(a)==='[object Array]')return{l:a.join(' '),a:[a]};
+      return a;
+    });
+  });
+  return cfg;
+};
+
+var MODS=[], LESIONS=[];
+MT.register=function(cfg){ if(cfg.muscles)MT.normalize(cfg); MODS.push(cfg); };
+MT.lesions=function(arr){ LESIONS=arr; };
+MT.start=function(){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+};
+function useMod(i){
+  DEF=MODS[i]; MUS=DEF.muscles||[]; REGS=DEF.regions; CORDS={};
+  (DEF.cords||[]).forEach(function(c){CORDS[c.k]=c});
+}
+
+/* cord colours come from data, so a new plexus just needs new entries */
+function injectCordCSS(){
+  var css='';
+  MODS.forEach(function(mo){(mo.cords||[]).forEach(function(c){
+    css+='.rib.'+c.k+'{background:'+c.color+'}';
+    css+='.cdot.'+c.k+'{background:'+c.color+'}';
+  })});
+  var el=document.createElement('style');
+  el.appendChild(document.createTextNode(css));
+  document.head.appendChild(el);
+}
+
+/* ============ GRADING ============ */
+function norm(s){
+  s=(s||'').toLowerCase();
+  s=s.replace(/[\u2019']/g,'').replace(/[^a-z0-9\s,;/+&-]/g,' ');
+  s=s.replace(/\babduct(s|ing|ed)?\b/g,'abduction')
+     .replace(/\badduct(s|ing|ed)?\b/g,'adduction')
+     .replace(/\bflex(es|ing|ed)?\b/g,'flexion')
+     .replace(/\bextend(s|ing|ed)?\b/g,'extension')
+     .replace(/\brotat(e|es|ing|ed)\b/g,'rotation')
+     .replace(/\bsupinat(e|es|ing|ed)\b/g,'supination')
+     .replace(/\bpronat(e|es|ing|ed)\b/g,'pronation')
+     .replace(/\belevat(e|es|ing|ed)\b/g,'elevation')
+     .replace(/\bdepress(es|ing|ed)?\b/g,'depression')
+     .replace(/\bdeviat(e|es|ing|ed|ion)\b/g,'deviation')
+     .replace(/\bprotract(s|ing|ed)?\b/g,'protraction')
+     .replace(/\bretract(s|ing|ed)?\b/g,'retraction')
+     .replace(/\b(internal|internally|inward|inwards|medially)\b/g,'medial')
+     .replace(/\b(external|externally|outward|outwards|laterally|upward|upwards)\b/g,'lateral')
+     .replace(/\bdownward(s)?\b/g,'medial')
+     .replace(/\s+/g,' ').trim();
+  return s;
+}
+function segs(s){return norm(s).split(/[,;/+]|\band\b|\bplus\b/).map(function(x){return x.trim()}).filter(Boolean)}
+function hasAll(hay,words){for(var i=0;i<words.length;i++){if(hay.indexOf(words[i])<0)return false}return true}
+
+function gradeActions(input,reqs){
+  if(!norm(input))return{state:'miss',got:0,total:reqs.length,missing:reqs.map(function(r){return r.l})};
+  var sg=segs(input),full=norm(input),got=0,missing=[];
+  for(var i=0;i<reqs.length;i++){
+    var alts=reqs[i].a,hit=false;
+    for(var k=0;k<alts.length&&!hit;k++){
+      for(var j=0;j<sg.length;j++){if(hasAll(sg[j],alts[k])){hit=true;break}}
+      if(!hit&&hasAll(full,alts[k]))hit=true;
+    }
+    if(hit)got++;else missing.push(reqs[i].l);
+  }
+  return{state:got===reqs.length?'ok':(got>0?'part':'miss'),got:got,total:reqs.length,missing:missing};
+}
+function gradeNerve(input,nkeys){
+  var s=norm(input);
+  if(!s)return'miss';
+  s=s.replace(/\bcn xi\b|\bcn 11\b|\bcranial nerve xi\b/g,'spinal accessory');
+  for(var i=0;i<nkeys.length;i++){
+    var k=norm(nkeys[i]).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    if(new RegExp('(^|[^a-z])'+k+'([^a-z]|$)').test(s))return'ok';
+  }
+  return'miss';
+}
+
+
+/* exposed for testing */
+MT.grading={norm:norm,segs:segs,gradeActions:gradeActions,gradeNerve:gradeNerve};
+
+function boot(){
+  /* ============ STORAGE ============ */
+  var KEY='mt:v2:muscle-tables';
+  var store=(function(){
+    var mem={};
+    var ls=null;
+    try{window.localStorage.setItem('__t','1');window.localStorage.removeItem('__t');ls=window.localStorage}catch(e){}
+    var ws=(typeof window!=='undefined'&&window.storage&&typeof window.storage.get==='function')?window.storage:null;
+    return{
+      load:function(cb){
+        if(ws){ws.get(KEY).then(function(r){try{cb(r&&r.value?JSON.parse(r.value):{})}catch(e){cb({})}}).catch(function(){cb(ls?parse(ls.getItem(KEY)):{})});return}
+        cb(ls?parse(ls.getItem(KEY)):(mem[KEY]||{}));
+      },
+      save:function(v){
+        var s=JSON.stringify(v);
+        if(ws){try{ws.set(KEY,s)}catch(e){}}
+        if(ls){try{ls.setItem(KEY,s)}catch(e){}}
+        mem[KEY]=v;
+      },
+      clear:function(){
+        if(ws){try{ws.delete(KEY)}catch(e){}}
+        if(ls){try{ls.removeItem(KEY)}catch(e){}}
+        mem[KEY]={};
+      }
+    };
+    function parse(s){try{return s?JSON.parse(s):{}}catch(e){return{}}}
+  })();
+
+  var P={};
+  function pget(id){if(!P[id])P[id]={a:0,c:0,s:0};return P[id]}
+  function record(id,good){var p=pget(id);p.a++;if(good){p.c++;p.s++}else{p.s=0}store.save(P)}
+  function mastered(id){return (P[id]&&P[id].s>=2)}
+  function shaky(id){var p=P[id];return !!(p&&p.a>0&&p.s<2)}
+
+  /* ============ STATE ============ */
+  var S={mod:0,mode:'home',reg:'all',idx:0,revealed:false,gi:0,greveal:false,li:0,lrev:false,sel:{},perm:{}};
+  var REGMEM={};
+  var MODES={
+    muscle:[['home','Home'],['table','Table'],['card','Flashcards'],['vig','Vignettes'],['nerve','Nerve first'],['group','Group']],
+    lesion:[['home','Home'],['lpick','Match muscles'],['lnerve','Name the nerve'],['lcard','Flashcards'],['browse','Browse'],['group','Group']]
+  };
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var main=$('#main');
+
+  function curMod(){return MODS[S.mod]}
+  function permKey(){return S.mod+':'+S.mode}
+  function seq(list,key){
+    key=key||'id';
+    var order=S.perm[permKey()];
+    if(!order)return list;
+    var by={};list.forEach(function(m){by[m[key]]=m});
+    var out=[];order.forEach(function(k){if(by[k])out.push(by[k])});
+    list.forEach(function(m){if(out.indexOf(m)<0)out.push(m)});
+    return out;
+  }
+  function shufBtn(){
+    return '<button class="btn sm" id="shuf">'+(S.perm[permKey()]?'Reset order':'Shuffle')+'</button>';
+  }
+  function wireShuf(list,key){
+    var b=$('#shuf');if(!b)return;
+    b.onclick=function(){
+      var k=permKey();
+      if(S.perm[k])delete S.perm[k];
+      else{
+        var a=list.slice();
+        for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}
+        S.perm[k]=a.map(function(m){return m[key||'id']});
+      }
+      S.idx=0;S.li=0;S.revealed=false;S.lrev=false;S.sel={};render();
+    };
+  }
+  function lesionsFor(mid){
+    return LESIONS.filter(function(l){return l.mids.indexOf(mid)>=0});
+  }
+  function regDef(k){for(var i=0;i<REGS.length;i++){if(REGS[i].k===k)return REGS[i]}return REGS[0]}
+  function matches(m,r){
+    if(r.k==='all')return true;
+    if(r.tag)return !!(m.tags&&m.tags.indexOf(r.tag)>=0);
+    return m.reg.indexOf(r.k)>=0;
+  }
+  function pool(){var r=regDef(S.reg);return MUS.filter(function(m){return matches(m,r)})}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+  function lesionPool(){
+    if(DEF.kind==='lesion'){
+      if(S.reg==='all')return LESIONS.slice();
+      return LESIONS.filter(function(x){return x.limb===S.reg});
+    }
+    return LESIONS.filter(function(x){return x.limb===DEF.limb});
+  }
+
+  function chips(){
+    var h='';
+    REGS.forEach(function(r){
+      var n = DEF.kind==='lesion'
+        ? (r.k==='all'?LESIONS.length:LESIONS.filter(function(x){return x.limb===r.k}).length)
+        : MUS.filter(function(m){return matches(m,r)}).length;
+      h+='<button class="chip" data-r="'+r.k+'" aria-pressed="'+(S.reg===r.k)+'">'+r.n+'<span class="n">'+n+'</span></button>';
+    });
+    $('#chips').innerHTML=h;
+    $('#hcount').textContent = DEF.kind==='lesion'
+      ? lesionPool().length+' lesions'
+      : pool().length+' muscles';
+  }
+
+  function modNav(){
+    var h='';
+    MODS.forEach(function(mo,i){
+      h+='<button data-mod="'+i+'" aria-pressed="'+(S.mod===i)+'">'+esc(mo.title)+'</button>';
+    });
+    $('#modnav').innerHTML=h;
+  }
+
+  function modeNav(){
+    var list=MODES[DEF.kind==='lesion'?'lesion':'muscle'],h='';
+    list.forEach(function(m){
+      h+='<button data-m="'+m[0]+'" aria-current="'+(S.mode===m[0]?'true':'false')+'">'+m[1]+'</button>';
+    });
+    $('#modes').innerHTML=h;
+  }
+
+  function setMod(i){
+    REGMEM[S.mod]=S.reg;
+    S.mod=i; useMod(i);
+    S.reg=REGMEM[i]||'all';
+    S.mode='home';S.idx=0;S.li=0;S.lrev=false;S.sel={};S.revealed=false;S.gi=0;S.greveal=false;
+    document.body.classList.remove('group');
+    modNav();modeNav();chips();render();window.scrollTo(0,0);
+  }
+
+  function setMode(m){
+    S.mode=m;S.idx=0;S.revealed=false;S.gi=0;S.greveal=false;S.li=0;S.lrev=false;S.sel={};
+    Array.prototype.forEach.call(document.querySelectorAll('#modes button'),function(b){b.setAttribute('aria-current',b.dataset.m===m?'true':'false')});
+    document.body.classList.toggle('group',m==='group');
+    render();window.scrollTo(0,0);
+  }
+
+  /* ============ RENDER ============ */
+  function render(){
+    if(DEF.kind==='lesion'){
+      var lp=lesionPool();
+      if(!lp.length&&S.mode!=='home'){main.innerHTML='<p class="empty">No lesions in this filter.</p>';return}
+      if(S.mode==='home')return lesionHome(lp);
+      if(S.mode==='lpick')return lesionDrill(seq(lp.filter(function(x){return x.mids.length})),'pick');
+      if(S.mode==='lnerve')return lesionDrill(seq(lp),'nerve');
+      if(S.mode==='lcard')return lesionDrill(seq(lp),'card');
+      if(S.mode==='browse')return lesionBrowse(lp);
+      if(S.mode==='group')return lesionGroup(seq(lp));
+      return lesionHome(lp);
+    }
+    var p=pool();
+    if(!p.length&&S.mode!=='home'){main.innerHTML='<p class="empty">No muscles in this region. Pick another filter.</p>';return}
+    if(S.mode==='home')return home();
+    if(S.mode==='table')return table(p);
+    if(S.mode==='card')return card(seq(p));
+    if(S.mode==='vig')return vig(seq(p));
+    if(S.mode==='nerve')return nerve();
+    if(S.mode==='group')return group(seq(p));
+  }
+
+  function home(){
+    var mast=MUS.filter(function(m){return mastered(m.id)}).length;
+    var shk=MUS.filter(function(m){return shaky(m.id)}).length;
+    var att=0,cor=0;MUS.forEach(function(m){var p=P[m.id];if(p){att+=p.a;cor+=p.c}});
+    var acc=att?Math.round(cor/att*100):0;
+    var modes=[
+      ['table','01','Fill the table','Type the action and nerve for every muscle in the region. Partial credit on multi-action muscles.'],
+      ['card','02','Flashcards','One muscle at a time. Reveal, then mark whether you had it.'],
+      ['vig','03','Case vignettes','Board-style stems. Four options, explanation after every answer.'],
+      ['nerve','04','Nerve-first','Given a nerve, select every muscle it supplies. No partial credit here.']
+    ];
+    var h='<section class="hero"><h1>'+esc(DEF.hero)+'</h1><p>'+esc(DEF.blurb)+'</p></section>';
+    h+='<div class="modegrid">';
+    modes.forEach(function(m){h+='<button class="modecard" data-go="'+m[0]+'"><span class="rib post" style="background:var(--ink)"></span><span class="body"><span class="k">'+m[1]+'</span><span class="t" style="display:block">'+m[2]+'</span><span class="d" style="display:block">'+m[3]+'</span></span></button>'});
+    h+='</div>';
+    h+='<div class="stats"><div class="stat"><div class="l">Mastered</div><div class="v">'+mast+'<span style="font-size:16px;color:var(--ink3)">/'+MUS.length+'</span></div></div>'+
+       '<div class="stat"><div class="l">Needs work</div><div class="v">'+shk+'</div></div>'+
+       '<div class="stat"><div class="l">Accuracy</div><div class="v">'+acc+'%</div></div>'+
+       '<div class="stat"><div class="l">Answers logged</div><div class="v">'+att+'</div></div></div>';
+    h+='<div class="legend"><p class="eyebrow">Where the nerve comes off</p><ul>';
+    DEF.cords.forEach(function(c){h+=li(c.k,c.label,c.list)});
+    h+='</ul>'+(DEF.cordNote?'<p style="font-size:13px;color:var(--ink3);margin-top:14px">'+esc(DEF.cordNote)+'</p>':'')+'</div>';
+    main.innerHTML=h;
+    function li(k,name,list){return '<li><span class="cdot '+k+'"></span><span><b>'+name+'</b><br>'+list+'</span></li>'}
+  }
+
+  function table(p){
+    var groups={},order=[];
+    p.forEach(function(m){var g=m.layer;if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push(m)});
+    var h='<p class="eyebrow">Mode 01</p><h2>Fill the table</h2><p class="sub">Nerve name only. Root levels are never required. Multi-action muscles give partial credit.</p>';
+    h+='<table class="tbl"><thead><tr><th style="width:26%">Muscle</th><th style="width:37%">Action</th><th style="width:37%">Nerve</th></tr></thead><tbody>';
+    order.forEach(function(g){
+      h+='<tr class="grp"><td colspan="3">'+g+'</td></tr>';
+      groups[g].forEach(function(m){
+        h+='<tr class="mrow" data-id="'+m.id+'">'+
+          '<td><div class="mname"><span class="rib '+m.cord+'"></span><span>'+esc(m.name)+(mastered(m.id)?' <span class="mono" style="font-size:10px;color:var(--ok)">\u2713</span>':'')+'</span></div></td>'+
+          '<td><input type="text" data-f="act" placeholder="action'+(m.acts.length>1?'s ('+m.acts.length+')':'')+'" aria-label="Action of '+esc(m.name)+'"/><div class="fbslot"></div></td>'+
+          '<td><input type="text" data-f="nrv" placeholder="nerve" aria-label="Nerve of '+esc(m.name)+'"/><div class="fbslot2"></div></td></tr>';
+      });
+    });
+    h+='</tbody></table><div class="tactions"><button class="btn solid" id="check">Check answers</button><button class="btn" id="hintall">Show mnemonics</button><button class="btn" id="clear">Clear</button><span class="score" id="tscore"></span></div>';
+    main.innerHTML=h;
+
+    $('#check').onclick=function(){
+      var pts=0,tot=0;
+      p.forEach(function(m){
+        var row=main.querySelector('tr[data-id="'+m.id+'"]');
+        var ai=row.querySelector('[data-f=act]'),ni=row.querySelector('[data-f=nrv]');
+        var ag=gradeActions(ai.value,m.acts),ng=gradeNerve(ni.value,m.nkeys);
+        ai.className=ag.state;ni.className=ng==='ok'?'ok':'miss';
+        var af=$('.fbslot',row),nf=$('.fbslot2',row);
+        af.innerHTML='<div class="fb '+ag.state+'">'+
+          (ag.state==='ok'?'\u2713 '+esc(m.action):
+           ag.state==='part'?ag.got+' of '+ag.total+', also: '+esc(ag.missing.join(', ')):
+           '\u2717 '+esc(m.action))+'</div>';
+        nf.innerHTML='<div class="fb '+(ng==='ok'?'ok':'miss')+'">'+(ng==='ok'?'\u2713 ':'\u2717 ')+esc(m.nerve)+(m.roots?' <span class="mono" style="opacity:.7">'+esc(m.roots)+'</span>':'')+'</div>';
+        tot+=m.acts.length+1;pts+=ag.got+(ng==='ok'?1:0);
+        record(m.id,ag.state==='ok'&&ng==='ok');
+      });
+      $('#tscore').textContent=pts+' / '+tot+' fields correct';
+    };
+    $('#hintall').onclick=function(){
+      p.forEach(function(m){
+        var row=main.querySelector('tr[data-id="'+m.id+'"]');
+        if(!$('.hintline',row)){
+          var d=document.createElement('div');d.className='fb part hintline';d.style.background='transparent';d.style.color='var(--ink3)';d.style.fontStyle='italic';d.style.padding='4px 0';d.textContent=m.mnem;
+          $('.mname',row).parentNode.appendChild(d);
+        }
+      });
+    };
+    $('#clear').onclick=function(){table(p)};
+  }
+
+  function card(p){
+    var m=p[S.idx%p.length];
+    var h='<div class="stage"><div class="prog"><div style="width:'+Math.round((S.idx+1)/p.length*100)+'%"></div></div>';
+    h+='<div class="card fcard"><span class="rib '+m.cord+'" style="border-radius:0"></span><div class="body">';
+    h+='<p class="eyebrow">'+(S.idx+1)+' / '+p.length+' \u00b7 '+m.reg.join(', ')+(mastered(m.id)?' \u00b7 mastered':'')+'</p>';
+    h+='<h3>'+esc(m.name)+'</h3>';
+    h+=fld('Action',S.revealed?esc(m.action):'hidden');
+    h+=fld('Nerve',S.revealed?esc(m.nerve)+(m.roots?' <span class="mono" style="font-size:13px;color:var(--ink3)">'+esc(m.roots)+'</span>':''):'hidden');
+    if(m.oi)h+=fld('Origin \u2192 insertion',S.revealed?esc(m.oi):'hidden');
+    h+=fld('Cord',S.revealed?'<span class="cdot '+m.cord+'"></span> '+CORDS[m.cord].label:'hidden');
+    if(S.revealed){
+      var ls=lesionsFor(m.id);
+      if(ls.length){
+        h+='<div class="field"><div class="l">Appears in</div><div class="v" style="font-size:15px">'+
+           ls.map(function(l){return esc(l.syndrome? l.nerve+' ('+l.syndrome+')' : l.nerve)}).join('<br>')+
+           '</div></div>';
+      }
+      h+='<div class="mnem">'+esc(m.mnem)+'</div>';
+    }
+    h+='</div></div>';
+    h+='<div class="navrow">';
+    if(!S.revealed){h+='<button class="btn solid" id="rev">Reveal</button><button class="btn" id="hint">Mnemonic</button>';}
+    else{h+='<button class="btn" id="no">Missed it</button><button class="btn solid" id="yes">Got it</button>';}
+    h+='<button class="btn sm" id="prev" style="margin-left:auto">\u2190</button><button class="btn sm" id="next">\u2192</button></div>';
+    h+='<div class="navrow" style="margin-top:10px">'+shufBtn()+'</div>';
+    h+='<p style="font-size:12.5px;color:var(--ink3);margin-top:14px">Space reveals \u00b7 arrows move \u00b7 J and K grade</p></div>';
+    main.innerHTML=h;
+    if($('#rev'))$('#rev').onclick=function(){S.revealed=true;card(p)};
+    if($('#hint'))$('#hint').onclick=function(){var b=$('.fcard .body');var d=document.createElement('div');d.className='mnem';d.textContent=m.mnem;b.appendChild(d);this.disabled=true};
+    wireShuf(p);
+    if($('#yes'))$('#yes').onclick=function(){record(m.id,true);adv(1)};
+    if($('#no'))$('#no').onclick=function(){record(m.id,false);adv(1)};
+    $('#prev').onclick=function(){adv(-1)};$('#next').onclick=function(){adv(1)};
+    function adv(d){S.idx=(S.idx+d+p.length)%p.length;S.revealed=false;card(p)}
+    function fld(l,v){return '<div class="field"><div class="l">'+l+'</div><div class="v'+(v==='hidden'?' hidden-v':'')+'">'+(v==='hidden'?'hidden':v)+'</div></div>'}
+  }
+
+  function vig(p){
+    var m=p[S.idx%p.length];
+    var h='<div class="prog" style="max-width:660px"><div style="width:'+Math.round((S.idx+1)/p.length*100)+'%"></div></div>';
+    h+='<p class="eyebrow">Vignette '+(S.idx+1)+' of '+p.length+'</p>';
+    h+='<p class="vig">'+esc(m.vig)+'</p><div class="opts">';
+    m.opts.forEach(function(o,i){h+='<button class="opt" data-i="'+i+'"><span class="kx">'+String.fromCharCode(65+i)+'</span>'+esc(o)+'</button>'});
+    h+='</div><div class="navrow" style="margin-top:14px">'+shufBtn()+'</div><div id="after"></div>';
+    main.innerHTML=h;wireShuf(p);
+    Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){
+      b.onclick=function(){
+        var i=+b.dataset.i,good=i===m.ci;
+        Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(x){
+          x.disabled=true;
+          if(+x.dataset.i===m.ci)x.className='opt ok';
+          else if(+x.dataset.i===i)x.className='opt no';
+        });
+        record(m.id,good);
+        $('#after').innerHTML='<div class="expl"><b>'+esc(m.name)+'</b>. '+esc(m.action)+'. '+esc(m.nerve)+(m.roots?' <span class="mono" style="font-size:13px">'+esc(m.roots)+'</span>':'')+'.<br>'+esc(m.expl)+'</div>'+
+          '<div class="navrow" style="margin-top:18px"><button class="btn solid" id="nx">Next vignette</button><button class="btn" id="pv">Back</button></div>';
+        $('#nx').onclick=function(){S.idx=(S.idx+1)%p.length;vig(p)};
+        $('#pv').onclick=function(){S.idx=(S.idx-1+p.length)%p.length;vig(p)};
+      };
+    });
+  }
+
+  /* rebuilt per module, since each module has its own nerves */
+  function nerveGroups(){
+    var g={},order=[];
+    MUS.forEach(function(m){
+      var k=m.ngroup||m.nkeys[0];
+      var lab=m.nlabel||m.nerve.replace(/\s*\(.*?\)/,'');
+      if(!g[k]){g[k]={label:lab,cord:m.cord,ms:[]};order.push(k)}
+      g[k].ms.push(m.id);
+    });
+    return order.map(function(k){return{key:k,label:g[k].label,cord:g[k].cord,ms:g[k].ms}});
+  }
+
+  function nerve(){
+    var NERVES=nerveGroups();
+    if(!NERVES.length){main.innerHTML='<p class="empty">No nerves to drill here.</p>';return}
+    var n=NERVES[S.idx%NERVES.length];
+    var correct=n.ms.slice();
+    var others=MUS.filter(function(m){return correct.indexOf(m.id)<0});
+    var picked=[];var seed=S.idx*7+3;
+    var cregs={};correct.forEach(function(id){byId(id).reg.forEach(function(r){cregs[r]=1})});
+    var near=[],far=[];
+    others.forEach(function(m){
+      var t=false;m.reg.forEach(function(r){if(cregs[r])t=true});
+      (t?near:far).push(m);
+    });
+    var by=function(a,b){return hash(a.id+seed)-hash(b.id+seed)};
+    var shuffled=near.sort(by).concat(far.sort(by));
+    picked=shuffled.slice(0,Math.max(4,8-correct.length));
+    var all=correct.map(byId).concat(picked).sort(function(a,b){return hash(a.id+seed*2)-hash(b.id+seed*2)});
+    if(!S.sel)S.sel={};
+    var h='<p class="eyebrow">Nerve '+(S.idx+1)+' of '+NERVES.length+'</p>';
+    h+='<h2><span class="cdot '+n.cord+'" style="width:12px;height:12px"></span> '+esc(n.label)+'</h2>';
+    h+='<p class="sub">Select every muscle it supplies. '+correct.length+' correct '+(correct.length===1?'answer':'answers')+' \u00b7 '+CORDS[n.cord].label.toLowerCase()+'.</p>';
+    h+='<div class="picks">';
+    all.forEach(function(m){h+='<button class="pick" data-id="'+m.id+'" aria-pressed="'+(!!S.sel[m.id])+'">'+esc(m.name)+'</button>'});
+    h+='</div><div class="navrow"><button class="btn solid" id="sub">Check</button><button class="btn" id="skip">Next nerve</button></div><div id="after"></div>';
+    main.innerHTML=h;
+    Array.prototype.forEach.call(document.querySelectorAll('.pick'),function(b){
+      b.onclick=function(){S.sel[b.dataset.id]=!S.sel[b.dataset.id];b.setAttribute('aria-pressed',!!S.sel[b.dataset.id])};
+    });
+    $('#sub').onclick=function(){
+      var wrong=0,got=0;
+      Array.prototype.forEach.call(document.querySelectorAll('.pick'),function(b){
+        var id=b.dataset.id,isC=correct.indexOf(id)>=0,sel=!!S.sel[id];
+        b.disabled=true;
+        if(isC&&sel){b.className='pick ok';got++}
+        else if(!isC&&sel){b.className='pick no';wrong++}
+        else if(isC&&!sel){b.className='pick missed'}
+      });
+      var perfect=got===correct.length&&wrong===0;
+      correct.forEach(function(id){record(id,perfect)});
+      $('#after').innerHTML='<div class="expl">'+(perfect?'<b>Correct.</b> ':'<b>'+got+' of '+correct.length+'.</b> ')+
+        correct.map(function(id){var m=byId(id);return m.name+' ('+m.action.toLowerCase()+')'}).join('; ')+'.'+
+        (wrong?' Red picks belong to another nerve.':'')+'</div>'+
+        '<div class="navrow" style="margin-top:16px"><button class="btn solid" id="nx2">Next nerve</button></div>';
+      $('#nx2').onclick=nextN;
+    };
+    $('#skip').onclick=nextN;
+    function nextN(){S.idx=(S.idx+1)%NERVES.length;S.sel={};nerve()}
+    function byId(id){for(var i=0;i<MUS.length;i++)if(MUS[i].id===id)return MUS[i]}
+    function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return h}
+  }
+
+  function group(p){
+    var m=p[S.gi%p.length];
+    var col=(CORDS[m.cord]&&CORDS[m.cord].color)||'var(--ink)';
+    var h='<div class="gstage"><div class="gtop"><span>'+(S.gi+1)+' / '+p.length+'</span><span>'+esc(m.reg.join(' \u00b7 '))+'</span><span style="margin-left:auto">'+esc(DEF.title)+'</span></div>';
+    h+='<div class="gmid"><p class="gq">'+esc(m.vig)+'</p>';
+    if(S.greveal){
+      h+='<div class="ga" style="border-color:'+col+'"><div class="m">'+esc(m.name)+'</div><div class="n">'+esc(m.action)+' \u00b7 '+esc(m.nerve)+(m.roots?' ('+esc(m.roots)+')':'')+'</div><div class="x">'+esc(m.mnem)+'</div></div>';
+    }else{
+      h+='<p class="gwait">Answers on the count of three</p>';
+    }
+    h+='</div><div class="gbot"><button class="gbtn" id="gp">\u2190</button><button class="gbtn" id="gr">'+(S.greveal?'Hide':'Reveal')+'</button><button class="gbtn" id="gn">\u2192</button><span style="margin-left:14px">Space reveals \u00b7 arrows move \u00b7 Esc exits</span></div></div>';
+    main.innerHTML=h;
+    $('#gr').onclick=function(){S.greveal=!S.greveal;group(p)};
+    $('#gp').onclick=function(){S.gi=(S.gi-1+p.length)%p.length;S.greveal=false;group(p)};
+    $('#gn').onclick=function(){S.gi=(S.gi+1)%p.length;S.greveal=false;group(p)};
+  }
+
+
+  /* ============ LESIONS ============ */
+  function hsh(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return h}
+  function allMuscles(){var a=[];MODS.forEach(function(mo){if(mo.muscles)a=a.concat(mo.muscles)});return a}
+  function musById(id){var a=allMuscles();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+  function limbMuscles(limb){
+    var out=[];
+    MODS.forEach(function(mo){if(mo.muscles&&mo.limb===limb)out=out.concat(mo.muscles)});
+    return out;
+  }
+  function lesRib(x){return x.limb==='upper'?'ulimb':'llimb'}
+
+
+  function lesionStem(x,hideNerve){
+    var h='';
+    if(x.cause.length)h+='<p class="vig">'+esc(x.cause.join('. '))+'.</p>';
+    if(x.syndrome)h+='<p class="lsyn">Presentation: '+esc(x.syndrome)+'</p>';
+    if(!hideNerve)h+='<p class="eyebrow" style="margin-top:10px">'+esc(x.nerve)+'</p>';
+    return h;
+  }
+
+  function lesionFacts(x,showMuscles){
+    var h='<div class="lfacts">';
+    if(x.motor.length)h+=fact('What is weak',x.motor);
+    if(x.sensory.length)h+=fact('Where sensation is lost',x.sensory);
+    if(x.sensexp)h+=fact('Why the sensory pattern looks like that',[x.sensexp]);
+    if(x.notes&&x.notes.length)h+=fact('Worth knowing',x.notes);
+    if(showMuscles&&x.mids.length){
+      h+='<div class="lf"><div class="l">Muscles involved</div><div class="v">'+
+        x.mids.map(function(id){var m=musById(id);return m?esc(m.name):''}).filter(Boolean).join(', ')+'</div></div>';
+    }
+    h+='</div>';
+    return h;
+    function fact(l,arr){
+      return '<div class="lf"><div class="l">'+l+'</div><div class="v">'+
+        (arr.length>1?'<ul>'+arr.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':esc(arr[0]))+'</div></div>';
+    }
+  }
+
+  function lesionHome(lp){
+    var done=lp.filter(function(x){return mastered(x.id)}).length;
+    var att=0,cor=0;lp.forEach(function(x){var p=P[x.id];if(p){att+=p.a;cor+=p.c}});
+    var h='<section class="hero"><h1>'+esc(DEF.hero)+'</h1><p>'+esc(DEF.blurb)+'</p></section>';
+    h+='<div class="modegrid">';
+    [['lpick','01','Match muscles','Given the injury, select every muscle that goes weak.'],
+     ['lnerve','02','Name the nerve','Read the motor and sensory findings, then pick which nerve or level is injured.'],
+     ['lcard','03','Flashcards','Reveal the full picture and grade yourself. Motor loss, sensory loss, and the nerve.'],
+     ['browse','04','Browse','Every lesion as a reference card, with presentation and cause in one place.']]
+     .forEach(function(m){h+='<button class="modecard" data-go="'+m[0]+'"><span class="rib" style="background:var(--ink)"></span><span class="body"><span class="k">'+m[1]+'</span><span class="t" style="display:block">'+m[2]+'</span><span class="d" style="display:block">'+m[3]+'</span></span></button>'});
+    h+='</div>';
+    var withM=lp.filter(function(x){return x.mids.length}).length;
+    h+='<div class="stats"><div class="stat"><div class="l">Learned</div><div class="v">'+done+'<span style="font-size:16px;color:var(--ink3)">/'+lp.length+'</span></div></div>'+
+       '<div class="stat"><div class="l">In match muscles</div><div class="v">'+withM+'<span style="font-size:16px;color:var(--ink3)">/'+lp.length+'</span></div></div>'+
+       '<div class="stat"><div class="l">Accuracy</div><div class="v">'+(att?Math.round(cor/att*100):0)+'%</div></div>'+
+       '<div class="stat"><div class="l">Answers logged</div><div class="v">'+att+'</div></div></div>';
+    var byN={},ord=[];
+    lp.forEach(function(x){if(!byN[x.nerve]){byN[x.nerve]=0;ord.push(x.nerve)}byN[x.nerve]++});
+    h+='<div class="legend"><p class="eyebrow">Lesions in this set</p><ul class="lnerves">';
+    ord.forEach(function(n){h+='<li><span class="cdot '+(lp.filter(function(x){return x.nerve===n})[0].limb==='upper'?'ulimb':'llimb')+'"></span>'+esc(n)+(byN[n]>1?' <span class="mono" style="color:var(--ink3)">'+byN[n]+'</span>':'')+'</li>'});
+    h+='</ul></div>';
+    main.innerHTML=h;
+  }
+
+  function lesionDrill(lp,t){
+    if(!lp.length){main.innerHTML='<p class="empty">No lesions available in this mode for the current filter.</p>';return}
+    var x=lp[S.li%lp.length];
+    var h='<div class="prog" style="max-width:700px"><div style="width:'+Math.round((S.li+1)/lp.length*100)+'%"></div></div>';
+    h+='<p class="eyebrow">Lesion '+(S.li+1)+' of '+lp.length+'</p>';
+
+    if(t==='nerve'){
+      var pool=[],seen={};
+      lp.forEach(function(y){if(!seen[y.nerve]){seen[y.nerve]=1;pool.push(y.nerve)}});
+      var others=pool.filter(function(n){return n!==x.nerve});
+      var seed=hsh(x.id);
+      others.sort(function(a,b){return hsh(a+seed)-hsh(b+seed)});
+      var opts=[x.nerve].concat(others.slice(0,3));
+      opts.sort(function(a,b){return hsh(a+seed*2)-hsh(b+seed*2)});
+      h+=lesionStem(x,true);
+      h+=lesionFacts(x,false);
+      h+='<p class="lq">Which nerve or level is injured?</p><div class="opts">';
+      opts.forEach(function(o,i){h+='<button class="opt" data-lo="'+i+'"><span class="kx">'+String.fromCharCode(65+i)+'</span>'+esc(o)+'</button>'});
+      h+='</div><div class="navrow" style="margin-top:14px">'+shufBtn()+'</div><div id="after"></div>';
+      main.innerHTML=h;wireShuf(lp);
+      Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){
+        b.onclick=function(){
+          var good=opts[+b.dataset.lo]===x.nerve;
+          Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(z){
+            z.disabled=true;
+            if(opts[+z.dataset.lo]===x.nerve)z.className='opt ok';
+            else if(z===b)z.className='opt no';
+          });
+          record(x.id,good);
+          $('#after').innerHTML='<div class="expl"><b>'+esc(x.nerve)+'</b>'+(x.syndrome?'. '+esc(x.syndrome):'')+'.'+
+            (x.mids.length?'<br>Muscles involved: '+x.mids.map(function(id){var m=musById(id);return m?esc(m.name):''}).filter(Boolean).join(', ')+'.':'')+'</div>'+nextRow();
+          wireNext(lp);
+        };
+      });
+      return;
+    }
+
+    if(t==='pick'){
+      var correct=x.mids.slice();
+      var lm=limbMuscles(x.limb).filter(function(m){return correct.indexOf(m.id)<0});
+      var sd=hsh(x.id+'p');
+      lm.sort(function(a,b){return hsh(a.id+sd)-hsh(b.id+sd)});
+      var picks=correct.map(musById).filter(Boolean).concat(lm.slice(0,Math.max(4,10-correct.length)));
+      picks.sort(function(a,b){return hsh(a.id+sd*2)-hsh(b.id+sd*2)});
+      h+=lesionStem(x,false);
+      h+='<p class="lq">Select every muscle weakened by this lesion. <span class="mono" style="color:var(--ink3);font-size:12px">'+correct.length+' correct</span></p>';
+      h+='<div class="picks">';
+      picks.forEach(function(m){h+='<button class="pick" data-id="'+m.id+'" aria-pressed="'+(!!S.sel[m.id])+'">'+esc(m.name)+'</button>'});
+      h+='</div><div class="navrow"><button class="btn solid" id="lsub">Check</button><button class="btn" id="lskip">Skip</button>'+shufBtn()+'</div><div id="after"></div>';
+      main.innerHTML=h;wireShuf(lp);
+      Array.prototype.forEach.call(document.querySelectorAll('.pick'),function(b){
+        b.onclick=function(){S.sel[b.dataset.id]=!S.sel[b.dataset.id];b.setAttribute('aria-pressed',!!S.sel[b.dataset.id])};
+      });
+      $('#lsub').onclick=function(){
+        var got=0,wrong=0;
+        Array.prototype.forEach.call(document.querySelectorAll('.pick'),function(b){
+          var id=b.dataset.id,isC=correct.indexOf(id)>=0,sel=!!S.sel[id];
+          b.disabled=true;
+          if(isC&&sel){b.className='pick ok';got++}
+          else if(!isC&&sel){b.className='pick no';wrong++}
+          else if(isC&&!sel)b.className='pick missed';
+        });
+        var perfect=(got===correct.length&&!wrong);
+        record(x.id,perfect);
+        $('#after').innerHTML='<div class="expl">'+(perfect?'<b>Correct.</b> ':'<b>'+got+' of '+correct.length+'.</b> ')+
+          esc(x.nerve)+'.'+(x.motor.length?' '+esc(x.motor[0])+'.':'')+'</div>'+lesionFacts(x,false)+nextRow();
+        wireNext(lp);
+      };
+      $('#lskip').onclick=function(){adv(lp,1)};
+      return;
+    }
+
+    h+=lesionStem(x,true);
+    if(!S.lrev){
+      h+='<p class="lq">What is weak, where is sensation lost, and which nerve is it?</p>';
+      h+='<div class="navrow"><button class="btn solid" id="lrev">Reveal</button><button class="btn sm" id="lprev">&larr;</button><button class="btn sm" id="lnext">&rarr;</button></div>';
+    }else{
+      h+='<div class="card lcard"><span class="rib '+lesRib(x)+'"></span><div class="body">'+
+         '<h3>'+esc(x.nerve)+'</h3>'+lesionFacts(x,true)+'</div></div>';
+      h+='<div class="navrow"><button class="btn" id="lno">Missed it</button><button class="btn solid" id="lyes">Got it</button>'+
+         '<button class="btn sm" id="lprev" style="margin-left:auto">&larr;</button><button class="btn sm" id="lnext">&rarr;</button></div>';
+    }
+    h+='<div class="navrow" style="margin-top:12px">'+shufBtn()+'</div>';
+    h+='<p style="font-size:12.5px;color:var(--ink3);margin-top:14px">Space reveals, arrows move</p>';
+    main.innerHTML=h;wireShuf(lp);
+    if($('#lrev'))$('#lrev').onclick=function(){S.lrev=true;lesionDrill(lp,'card')};
+    if($('#lyes'))$('#lyes').onclick=function(){record(x.id,true);adv(lp,1)};
+    if($('#lno'))$('#lno').onclick=function(){record(x.id,false);adv(lp,1)};
+    $('#lprev').onclick=function(){adv(lp,-1)};
+    $('#lnext').onclick=function(){adv(lp,1)};
+  }
+
+  function nextRow(){return '<div class="navrow" style="margin-top:16px"><button class="btn solid" id="lnx">Next lesion</button></div>'}
+  function wireNext(lp){if($('#lnx'))$('#lnx').onclick=function(){adv(lp,1)}}
+  function adv(lp,d){S.li=(S.li+d+lp.length)%lp.length;S.lrev=false;S.sel={};render()}
+
+  function lesionBrowse(lp){
+    var h='<p class="eyebrow">Reference</p><h2>Lesions</h2><p class="sub">Everything in one place. Use drill mode to test yourself.</p>';
+    lp.forEach(function(x){
+      h+='<div class="card lcard browse"><span class="rib '+lesRib(x)+'"></span><div class="body">';
+      h+='<h3>'+esc(x.nerve)+'</h3>';
+      if(x.syndrome)h+='<p class="lsyn">'+esc(x.syndrome)+'</p>';
+      if(x.cause.length)h+='<p class="lcause">'+esc(x.cause.join('. '))+'</p>';
+      h+=lesionFacts(x,true)+'</div></div>';
+    });
+    main.innerHTML=h;
+  }
+
+  function lesionGroup(lp){
+    var x=lp[S.li%lp.length];
+    var col=x.limb==='upper'?'#5b8fd0':'#3f9d90';
+    var h='<div class="gstage"><div class="gtop"><span>'+(S.li+1)+' / '+lp.length+'</span><span>'+esc(x.limb)+' limb</span><span style="margin-left:auto">Lesions</span></div>';
+    h+='<div class="gmid"><p class="gq">'+esc((x.cause.join('. ')+(x.syndrome?'. '+x.syndrome:'')).replace(/^\. /,''))+'</p>';
+    if(S.lrev){
+      h+='<div class="ga" style="border-color:'+col+'"><div class="m">'+esc(x.nerve)+'</div>';
+      if(x.motor.length)h+='<div class="n">'+esc(x.motor[0])+'</div>';
+      if(x.sensory.length)h+='<div class="x">Sensation: '+esc(x.sensory.join(', '))+'</div>';
+      h+='</div>';
+    }else h+='<p class="gwait">Answers on the count of three</p>';
+    h+='</div><div class="gbot"><button class="gbtn" id="gp">&larr;</button><button class="gbtn" id="gr">'+(S.lrev?'Hide':'Reveal')+'</button><button class="gbtn" id="gn">&rarr;</button><span style="margin-left:14px">Space reveals, arrows move, Esc exits</span></div></div>';
+    main.innerHTML=h;
+    $('#gr').onclick=function(){S.lrev=!S.lrev;lesionGroup(lp)};
+    $('#gp').onclick=function(){S.li=(S.li-1+lp.length)%lp.length;S.lrev=false;lesionGroup(lp)};
+    $('#gn').onclick=function(){S.li=(S.li+1)%lp.length;S.lrev=false;lesionGroup(lp)};
+  }
+
+  /* ============ EVENTS ============ */
+  document.addEventListener('click',function(e){
+    var t=e.target.closest?e.target.closest('[data-m],[data-r],[data-go],[data-mod]'):null;
+    if(!t)return;
+    if(t.dataset.mod!==undefined)setMod(+t.dataset.mod);
+    else if(t.dataset.m)setMode(t.dataset.m);
+    else if(t.dataset.go)setMode(t.dataset.go);
+    else if(t.dataset.r){S.reg=t.dataset.r;S.idx=0;S.gi=0;S.revealed=false;S.greveal=false;S.sel={};chips();render()}
+  });
+  $('#reset').onclick=function(){
+    if(!window.confirm('Clear all progress on this device?'))return;
+    P={};store.clear();render();
+  };
+  document.addEventListener('keydown',function(e){
+    if(/INPUT|TEXTAREA/.test((e.target.tagName||'')))return;
+    if(DEF.kind==='lesion'&&S.mode!=='home'&&S.mode!=='browse'){
+      var lq=seq(S.mode==='lpick'?lesionPool().filter(function(x){return x.mids.length}):lesionPool());
+      if(!lq.length)return;
+      if(e.key==='ArrowRight'){e.preventDefault();S.li=(S.li+1)%lq.length;S.lrev=false;S.sel={};render()}
+      else if(e.key==='ArrowLeft'){e.preventDefault();S.li=(S.li-1+lq.length)%lq.length;S.lrev=false;S.sel={};render()}
+      else if(e.key===' '){e.preventDefault();S.lrev=!S.lrev;render()}
+      else if(e.key==='Escape'&&S.mode==='group'){setMode('home')}
+      return;
+    }
+    var p=pool();
+    if(S.mode==='group'){
+      if(e.key==='ArrowRight'){e.preventDefault();S.gi=(S.gi+1)%p.length;S.greveal=false;group(p)}
+      else if(e.key==='ArrowLeft'){e.preventDefault();S.gi=(S.gi-1+p.length)%p.length;S.greveal=false;group(p)}
+      else if(e.key===' '){e.preventDefault();S.greveal=!S.greveal;group(p)}
+      else if(e.key==='Escape'){setMode('home')}
+      return;
+    }
+    if(S.mode==='card'){
+      if(e.key==='ArrowRight'){e.preventDefault();S.idx=(S.idx+1)%p.length;S.revealed=false;card(p)}
+      else if(e.key==='ArrowLeft'){e.preventDefault();S.idx=(S.idx-1+p.length)%p.length;S.revealed=false;card(p)}
+      else if(e.key===' '){e.preventDefault();S.revealed=!S.revealed;card(p)}
+      else if(S.revealed&&(e.key==='j'||e.key==='k')){var m=p[S.idx%p.length];record(m.id,e.key==='k');S.idx=(S.idx+1)%p.length;S.revealed=false;card(p)}
+    }
+  });
+
+  /* ============ BOOT ============ */
+    useMod(0);
+    injectCordCSS();
+    modNav();modeNav();
+    store.load(function(v){
+      P=v||{};
+      try{
+        var old=window.localStorage&&window.localStorage.getItem('mt:v1:upper-extremity');
+        if(old&&!Object.keys(P).length){var o=JSON.parse(old);for(var k in o)if(!P[k])P[k]=o[k];store.save(P)}
+      }catch(e){}
+      chips();render();
+    });
+
+}
+
+})();
+
+</script>
+<script>
+MT.register({
+  kind:'muscle', limb:'upper',
+
+  id: 'upper-extremity',
+  title: 'Upper extremity',
+  subtitle: 'muscle table',
+  storageKey: 'mt:v1:upper-extremity',
+  hero: 'Every muscle, its action, and the nerve that runs it.',
+  blurb: 'Forty-nine muscles from the scapula to the fingertips. Color marks where each nerve leaves the brachial plexus, so cord of origin sticks without being memorized separately.',
+
+  /* Region filter chips. `tag` filters on muscle.tags instead of muscle.reg. */
+  regions: [
+    {k:'all',         n:'All'},
+    {k:'scapula',     n:'Scapula'},
+    {k:'shoulder',    n:'Shoulder'},
+    {k:'elbow',       n:'Elbow'},
+    {k:'radioulnar',  n:'Radioulnar'},
+    {k:'antforearm',  n:'Ant forearm'},
+    {k:'postforearm', n:'Post forearm'},
+    {k:'hand',        n:'Hand'},
+    {k:'sits',        n:'SITS', tag:'sits'}
+  ],
+
+  /* Nerve-origin colour coding. Any number of entries; the engine builds the CSS. */
+  cords: [
+    {k:'root', color:'#a86a0b', label:'Root / pre-divisional', list:'long thoracic, dorsal scapular, suprascapular'},
+    {k:'cran', color:'#2c5893', label:'Cranial nerve XI',      list:'spinal accessory'},
+    {k:'lat',  color:'#66499b', label:'Lateral cord',          list:'musculocutaneous, lateral pectoral'},
+    {k:'post', color:'#1a6a60', label:'Posterior cord',        list:'axillary, radial, thoracodorsal, subscapulars'},
+    {k:'med',  color:'#9d3651', label:'Medial cord',           list:'medial pectoral, median, ulnar'}
+  ],
+  cordNote: 'Median nerve takes contributions from both the medial and lateral cords; it is filed under medial here.',
+
+  muscles: [
+{id:'serratus',name:'Serratus anterior',reg:['scapula'],
+ action:'Protraction, lateral rotation',
+ acts:[['protraction'],['lateral','rotation']],
+ nerve:'Long thoracic nerve',roots:'C5, C6, C7',cord:'root',
+ nkeys:['long thoracic'],
+ mnem:'Long thoracic nerve, so winged scapula.',
+ vig:'A boxer develops scapular winging after chest wall surgery. Which nerve was injured?',
+ ask:'nerve',opts:['Dorsal scapular','Long thoracic','Spinal accessory','Thoracodorsal'],ci:1,
+ expl:'Serratus anterior protracts the scapula and holds its medial border against the chest wall. Lose the long thoracic nerve and the border lifts off.'},
+
+{id:'trapezius',name:'Trapezius',reg:['scapula'],
+ action:'Elevation, depression, retraction, lateral rotation',
+ acts:[['elevation'],['depression'],['retraction'],['lateral','rotation']],
+ nerve:'Spinal accessory nerve (CN XI)',roots:'CN XI',cord:'cran',
+ nkeys:['spinal accessory','accessory','cn xi','cn 11','eleventh cranial'],
+ mnem:'The shoulder-shrug muscle.',
+ vig:'A patient cannot shrug the shoulder after a posterior triangle neck dissection. Which muscle is denervated?',
+ ask:'muscle',opts:['Levator scapulae','Rhomboid major','Trapezius','Deltoid'],ci:2,
+ expl:'CN XI runs superficially through the posterior triangle, which is why neck surgery and lymph node biopsies put it at risk.'},
+
+{id:'rhomboids',name:'Rhomboid major & minor',reg:['scapula'],
+ action:'Medial rotation, retraction',
+ acts:[['medial','rotation'],['retraction']],
+ nerve:'Dorsal scapular nerve',roots:'C5',cord:'root',
+ nkeys:['dorsal scapular'],
+ mnem:'Rhomboid = retraction.',
+ vig:'A patient has weakness retracting the scapula after a fall onto the shoulder. Which nerve is likely involved?',
+ ask:'nerve',opts:['Long thoracic','Suprascapular','Dorsal scapular','Spinal accessory'],ci:2,
+ expl:'Both rhomboids retract and downwardly (medially) rotate the scapula, and both run on the dorsal scapular nerve off C5.'},
+
+{id:'levator',name:'Levator scapulae',reg:['scapula'],
+ action:'Elevation, medial rotation',
+ acts:[['elevation'],['medial','rotation']],
+ nerve:'Dorsal scapular nerve',roots:'C5',cord:'root',
+ nkeys:['dorsal scapular'],
+ mnem:'It lifts your scapula, and the name says so.',
+ vig:'After a whiplash injury a patient has difficulty elevating and downwardly rotating the scapula. Which muscle is injured?',
+ ask:'muscle',opts:['Levator scapulae','Rhomboid minor','Serratus anterior','Trapezius'],ci:0,
+ expl:'Levator scapulae shares the dorsal scapular nerve with the rhomboids, so the two often go together.'},
+
+{id:'pecminor',name:'Pectoralis minor',reg:['scapula'],
+ action:'Depression',
+ acts:[['depression']],
+ nerve:'Medial pectoral nerve',roots:'C8, T1',cord:'med',
+ nkeys:['medial pectoral','pectoral'],ngroup:'pectoral',nlabel:'Pectoral nerves (lateral and medial)',
+ mnem:'Sits deep to pectoralis major.',
+ vig:'Tightness in a muscle deep to pectoralis major compresses the axillary vessels against the coracoid. Which muscle causes this form of thoracic outlet syndrome?',
+ ask:'muscle',opts:['Subclavius','Pectoralis minor','Scalenus medius','Pectoralis major'],ci:1,
+ expl:'The neurovascular bundle passes beneath pectoralis minor as it crosses to the coracoid process.'},
+
+{id:'lats',name:'Latissimus dorsi',reg:['scapula','shoulder'],
+ action:'Depression of scapula, extension, medial rotation, adduction',
+ acts:[['depression'],['extension'],['medial','rotation'],['adduction']],
+ nerve:'Thoracodorsal nerve',roots:'C6, C7, C8',cord:'post',
+ nkeys:['thoracodorsal'],
+ mnem:'The swimmer\u2019s muscle.',
+ vig:'A rock climber cannot perform pull-ups after axillary surgery. Which muscle is affected?',
+ ask:'muscle',opts:['Teres major','Latissimus dorsi','Pectoralis major','Trapezius'],ci:1,
+ expl:'Thoracodorsal nerve, posterior cord. Adduction, extension and medial rotation together are exactly the pull-up motion.'},
+
+{id:'pecmajor',name:'Pectoralis major',reg:['shoulder'],
+ action:'Medial rotation, flexion, adduction',
+ acts:[['medial','rotation'],['flexion'],['adduction']],
+ nerve:'Lateral and medial pectoral nerves',roots:'C5-C7 (lateral), C8-T1 (medial)',cord:'lat',
+ nkeys:['pectoral'],ngroup:'pectoral',nlabel:'Pectoral nerves (lateral and medial)',
+ mnem:'The bench-press muscle.',
+ vig:'A patient cannot adduct or internally rotate the shoulder after a penetrating anterior chest wound. Which muscle is injured?',
+ ask:'muscle',opts:['Supraspinatus','Deltoid','Pectoralis major','Infraspinatus'],ci:2,
+ expl:'Dual innervation: lateral pectoral off the lateral cord and medial pectoral off the medial cord. Either name counts here.'},
+
+{id:'infra',name:'Infraspinatus',reg:['shoulder'],tags:['sits'],
+ action:'Lateral rotation',
+ acts:[['lateral','rotation']],
+ nerve:'Suprascapular nerve',roots:'C5, C6',cord:'root',
+ nkeys:['suprascapular'],
+ mnem:'S I T S, the rotator cuff.',
+ oi:'Infraspinous fossa of scapula \u2192 greater tubercle of humerus',
+ vig:'A pitcher has weakness of external rotation at the shoulder with normal abduction beyond 15\u00b0. Which muscle is involved?',
+ ask:'muscle',opts:['Subscapularis','Infraspinatus','Teres major','Supraspinatus'],ci:1,
+ expl:'Suprascapular nerve passes through the suprascapular notch and supplies both supraspinatus and infraspinatus.'},
+
+{id:'subscap',name:'Subscapularis',reg:['shoulder'],tags:['sits'],
+ action:'Medial rotation',
+ acts:[['medial','rotation']],
+ nerve:'Upper and lower subscapular nerves',roots:'C5, C6',cord:'post',
+ nkeys:['subscapular'],
+ mnem:'S I T S. The only cuff muscle on the anterior scapula.',
+ oi:'Subscapular fossa (anterior scapula) \u2192 lesser tubercle of humerus',
+ vig:'A patient has weak internal rotation of the shoulder after an anterior glenohumeral dislocation. Which muscle is torn?',
+ ask:'muscle',opts:['Teres minor','Infraspinatus','Subscapularis','Supraspinatus'],ci:2,
+ expl:'The only rotator cuff muscle inserting on the lesser tubercle, and the only medial rotator of the four.'},
+
+{id:'teresminor',name:'Teres minor',reg:['shoulder'],tags:['sits'],
+ action:'Lateral rotation',
+ acts:[['lateral','rotation']],
+ nerve:'Axillary nerve',roots:'C5, C6',cord:'post',
+ nkeys:['axillary'],
+ mnem:'S I T S. The cuff muscle on the axillary nerve.',
+ oi:'Lateral border of scapula \u2192 greater tubercle of humerus',
+ vig:'A surgical neck fracture of the humerus injures the axillary nerve. Which combination of movements is lost?',
+ ask:'motion',opts:['Abduction and lateral rotation','Adduction and medial rotation','Flexion and supination','Retraction and elevation'],ci:0,
+ expl:'The axillary nerve supplies deltoid (abduction) and teres minor (lateral rotation), so both go together.'},
+
+{id:'teresmajor',name:'Teres major',reg:['shoulder'],
+ action:'Extension, medial rotation, adduction',
+ acts:[['extension'],['medial','rotation'],['adduction']],
+ nerve:'Lower subscapular nerve',roots:'C5, C6',cord:'post',
+ nkeys:['subscapular'],
+ mnem:'Not a rotator cuff muscle, despite the name.',
+ vig:'Which muscle extends and medially rotates the humerus, sits alongside the cuff, but is not part of the rotator cuff?',
+ ask:'muscle',opts:['Teres minor','Teres major','Infraspinatus','Supraspinatus'],ci:1,
+ expl:'Teres minor is cuff and laterally rotates; teres major is not cuff and medially rotates. The pair is a classic test item.'},
+
+{id:'supra',name:'Supraspinatus',reg:['shoulder'],tags:['sits'],
+ action:'Abduction',
+ acts:[['abduction']],
+ nerve:'Suprascapular nerve',roots:'C5',cord:'root',
+ nkeys:['suprascapular'],
+ mnem:'S I T S. Initiates the first 15\u00b0 of abduction.',
+ oi:'Supraspinous fossa of scapula \u2192 greater tubercle of humerus',
+ vig:'A patient has pain and weakness raising the arm, worst in the first 15\u00b0 of abduction. Which muscle is injured?',
+ ask:'muscle',opts:['Deltoid','Trapezius','Supraspinatus','Infraspinatus'],ci:2,
+ expl:'Supraspinatus initiates abduction; deltoid takes over past roughly 15\u00b0. That split is the point of the question.'},
+
+{id:'coraco',name:'Coracobrachialis',reg:['shoulder'],
+ action:'Flexion, adduction',
+ acts:[['flexion'],['adduction']],
+ nerve:'Musculocutaneous nerve',roots:'C5, C6',cord:'lat',
+ nkeys:['musculocutaneous'],
+ mnem:'The coracoid muscle, pierced by its own nerve.',
+ vig:'A patient has weak shoulder flexion and adduction with fully preserved abduction. Which muscle is involved?',
+ ask:'muscle',opts:['Coracobrachialis','Deltoid','Supraspinatus','Teres major'],ci:0,
+ expl:'The musculocutaneous nerve pierces coracobrachialis on its way into the anterior arm.'},
+
+{id:'deltoid',name:'Deltoid',reg:['shoulder'],
+ action:'Flexion, extension, abduction',
+ acts:[['flexion'],['extension'],['abduction']],
+ nerve:'Axillary nerve',roots:'C5, C6',cord:'post',
+ nkeys:['axillary'],
+ mnem:'Site of IM injections, and of the regimental badge patch of numbness.',
+ vig:'After a surgical neck fracture, a patient cannot abduct the arm past 15\u00b0 and has numbness over the lateral shoulder. Which nerve is injured?',
+ ask:'nerve',opts:['Suprascapular','Radial','Axillary','Musculocutaneous'],ci:2,
+ expl:'The axillary nerve wraps the surgical neck of the humerus, so motor loss and the badge-patch sensory loss travel together.'},
+
+{id:'triceps',name:'Triceps brachii',reg:['shoulder','elbow'],
+ action:'Extension, adduction',
+ acts:[['extension'],['adduction']],
+ nerve:'Radial nerve',roots:'C6, C7, C8',cord:'post',
+ nkeys:['radial'],
+ mnem:'Triceps extend the elbow.',
+ vig:'A mid-shaft humeral fracture is followed by weak elbow extension and wrist drop. Which nerve is injured?',
+ ask:'nerve',opts:['Radial','Ulnar','Median','Musculocutaneous'],ci:0,
+ expl:'The radial nerve runs in the spiral groove against the humeral shaft, which is why mid-shaft fractures target it.'},
+
+{id:'biceps',name:'Biceps brachii',reg:['shoulder','elbow','radioulnar'],
+ action:'Flexion, supination',
+ acts:[['flexion'],['supination']],
+ nerve:'Musculocutaneous nerve',roots:'C5, C6, C7',cord:'lat',
+ nkeys:['musculocutaneous'],
+ mnem:'The arm wrestling muscle. Flex and supinate.',
+ vig:'A patient has difficulty supinating the forearm when the elbow is flexed, plus weak elbow flexion. Which nerve is injured?',
+ ask:'nerve',opts:['Radial','Musculocutaneous','Median','Axillary'],ci:1,
+ expl:'Supinator (radial) can still supinate an extended elbow, so isolated weakness with the elbow flexed points at biceps.'},
+
+{id:'brachialis',name:'Brachialis',reg:['elbow'],
+ action:'Flexion',
+ acts:[['flexion']],
+ nerve:'Musculocutaneous nerve',roots:'C5, C6, C7',cord:'lat',
+ nkeys:['musculocutaneous'],
+ mnem:'The workhorse flexor of the elbow.',
+ vig:'Elbow flexion remains weak even when the forearm is held pronated. Which muscle is affected?',
+ ask:'muscle',opts:['Biceps brachii','Brachioradialis','Brachialis','Supinator'],ci:2,
+ expl:'Pronating takes biceps out of the movement, isolating brachialis as the prime flexor.'},
+
+{id:'brachiorad',name:'Brachioradialis',reg:['elbow'],
+ action:'Flexion',
+ acts:[['flexion']],
+ nerve:'Radial nerve',roots:'C5, C6',cord:'post',
+ nkeys:['radial'],
+ mnem:'The beer stein muscle. Flexes with the thumb up.',
+ vig:'A patient generates the strongest elbow flexion with the forearm in a neutral, thumb-up handshake grip. Which muscle is doing the work?',
+ ask:'muscle',opts:['Brachioradialis','Brachialis','Biceps brachii','Pronator teres'],ci:0,
+ expl:'A radial-innervated flexor, which makes it the odd one out among the elbow flexors.'},
+
+{id:'anconeus',name:'Anconeus',reg:['elbow'],
+ action:'Extension',
+ acts:[['extension']],
+ nerve:'Radial nerve',roots:'C7, C8',cord:'post',
+ nkeys:['radial'],
+ mnem:'Assists the triceps.',
+ vig:'After an olecranon injury a patient has only minor residual weakness of elbow extension. Which muscle is involved?',
+ ask:'muscle',opts:['Triceps brachii','Anconeus','Supinator','Brachialis'],ci:1,
+ expl:'Anconeus only assists extension, so isolated loss is mild, which is the tell.'},
+
+{id:'supinator',name:'Supinator',reg:['radioulnar'],
+ action:'Supination',
+ acts:[['supination']],
+ nerve:'Radial nerve (posterior interosseous)',roots:'C6, C7',cord:'post',
+ nkeys:['radial','posterior interosseous','pin'],ngroup:'pin',nlabel:'Posterior interosseous (deep radial) nerve',
+ mnem:'The soup-spoon motion.',
+ vig:'A patient has trouble turning doorknobs after a radial head resection. Which nerve is injured?',
+ ask:'nerve',opts:['Median','Radial (posterior interosseous)','Ulnar','Musculocutaneous'],ci:1,
+ expl:'The posterior interosseous branch wraps the radial neck through the supinator, so radial head surgery endangers it.'},
+
+{id:'pronquad',name:'Pronator quadratus',reg:['radioulnar'],
+ action:'Pronation',
+ acts:[['pronation']],
+ nerve:'Median nerve (anterior interosseous)',roots:'C8, T1',cord:'med',
+ nkeys:['median','anterior interosseous','ain'],ngroup:'ain',nlabel:'Anterior interosseous nerve',
+ mnem:'The deepest pronator, right above the wrist.',
+ vig:'A deep laceration just proximal to the wrist leaves a patient unable to pronate the forearm. Which muscle is cut?',
+ ask:'muscle',opts:['Pronator teres','Supinator','Pronator quadratus','Brachioradialis'],ci:2,
+ expl:'Pronator quadratus lies deep in the distal forearm on the anterior interosseous branch of the median nerve.'},
+
+{id:'pronteres',name:'Pronator teres',reg:['radioulnar'],
+ action:'Pronation',
+ acts:[['pronation']],
+ nerve:'Median nerve',roots:'C6, C7',cord:'med',
+ nkeys:['median'],
+ mnem:'Palm down, as if pouring a cup of tea.',
+ vig:'Median nerve compression at the elbow produces weak pronation and forearm pain. Which muscle is both a compressor and a casualty?',
+ ask:'muscle',opts:['Pronator teres','Pronator quadratus','Supinator','Flexor carpi radialis'],ci:0,
+ expl:'The median nerve passes between the two heads of pronator teres, so the muscle traps the nerve that supplies it.'},
+
+{id:'fcu',name:'Flexor carpi ulnaris',reg:['antforearm'],layer:'anterior forearm, superficial',
+ action:'Flexes the wrist; adducts the hand (ulnar deviation)',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'ulnar deviation (adduction)',a:[['ulna','deviation'],['adduction']]}],
+ nerve:'Ulnar nerve',roots:'C8',cord:'med',
+ nkeys:['ulnar'],ngroup:'ulnar',
+ mnem:'FCU pulls the wrist toward the ulna',
+ vig:'A patient has weak wrist flexion and cannot deviate the hand toward the ulna. Which muscle is affected?',
+ ask:'muscle',opts:['Flexor carpi radialis','Flexor carpi ulnaris','Extensor carpi ulnaris','Palmaris longus'],ci:1,
+ expl:'Ulnar nerve. Pair it with extensor carpi ulnaris, since both pull the hand toward the ulna, one in flexion and one in extension.'},
+
+{id:'palmlong',name:'Palmaris longus',reg:['antforearm'],layer:'anterior forearm, superficial',
+ action:'Assists wrist flexion',
+ acts:[{l:'flexion',a:[['flexion']]}],
+ nerve:'Median nerve',roots:'',cord:'med',
+ nkeys:['median'],ngroup:'median',
+ mnem:'Palmaris longus = weak wrist flexor',
+ vig:'Which superficial anterior forearm muscle acts as a weak wrist flexor?',
+ ask:'muscle',opts:['Palmaris longus','Flexor carpi radialis','Flexor digitorum superficialis','Pronator teres'],ci:0,
+ expl:'Median nerve, superficial layer. It only assists wrist flexion, which is what separates it from the two carpi flexors on either side.'},
+
+{id:'fcr',name:'Flexor carpi radialis',reg:['antforearm'],layer:'anterior forearm, superficial',
+ action:'Flexes the wrist; abducts the hand (radial deviation)',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'radial deviation (abduction)',a:[['radi','deviation'],['abduction']]}],
+ nerve:'Median nerve',roots:'C6, C7',cord:'med',
+ nkeys:['median'],ngroup:'median',
+ mnem:'FCR pulls the wrist toward the radius',
+ vig:'A patient has weak wrist flexion and cannot deviate the hand toward the radius. Which muscle is affected?',
+ ask:'muscle',opts:['Flexor carpi ulnaris','Extensor carpi radialis longus','Flexor carpi radialis','Palmaris longus'],ci:2,
+ expl:'Median nerve. Radialis muscles deviate toward the radius; the flexor or extensor prefix tells you what they do at the wrist.'},
+
+{id:'fds',name:'Flexor digitorum superficialis',reg:['antforearm'],layer:'anterior forearm, intermediate',
+ action:'Flexes the MCP and PIP joints of digits 2-5',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'PIP joints of digits 2-5',a:[['pip'],['proximal','interphalangeal']]}],
+ nerve:'Median nerve',roots:'C7, C8, T1',cord:'med',
+ nkeys:['median'],ngroup:'median',
+ mnem:'Superficialis stops at the middle phalanx \u2192 PIP flexion',
+ vig:'A patient cannot flex the PIP joints of digits 2-5. Which muscle is weak?',
+ ask:'muscle',opts:['Flexor digitorum profundus','Flexor digitorum superficialis','Lumbricals','Flexor pollicis longus'],ci:1,
+ expl:'Median nerve. Superficialis inserts on the middle phalanx and stops at the PIP; profundus carries on to the distal phalanx and works the DIP.'},
+
+{id:'fdp23',name:'Flexor digitorum profundus (digits 2-3)',reg:['antforearm'],layer:'anterior forearm, deep',
+ action:'Flexes the MCP, PIP, and DIP joints of the index and middle fingers',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'DIP joints',a:[['dip'],['distal','interphalangeal']]}],
+ nerve:'Anterior interosseous nerve, from median nerve',roots:'C8',cord:'med',
+ nkeys:['anterior interosseous','ain','median'],ngroup:'ain',
+ nlabel:'Anterior interosseous nerve',
+ mnem:'Profundus reaches the distal phalanx \u2192 DIP flexion',
+ vig:'A patient cannot flex the DIP joints of the index and middle fingers. Which nerve is affected?',
+ ask:'nerve',opts:['Ulnar nerve','Anterior interosseous nerve','Posterior interosseous nerve','Recurrent branch of median nerve'],ci:1,
+ expl:'The lateral half of flexor digitorum profundus runs on the anterior interosseous branch of the median nerve. The medial half is ulnar, so one muscle is split between two nerves.'},
+
+{id:'fdp45',name:'Flexor digitorum profundus (digits 4-5)',reg:['antforearm'],layer:'anterior forearm, deep',
+ action:'Flexes the MCP, PIP, and DIP joints of the ring and little fingers',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'DIP joints',a:[['dip'],['distal','interphalangeal']]}],
+ nerve:'Ulnar nerve',roots:'T1',cord:'med',
+ nkeys:['ulnar'],ngroup:'ulnar',
+ mnem:'Medial FDP = ulnar nerve',
+ vig:'An ulnar nerve injury causes loss of DIP flexion in the ring and little fingers. Which muscle portion is affected?',
+ ask:'muscle',opts:['Flexor digitorum superficialis','Flexor digitorum profundus (digits 4-5)','Lumbricals 3-4','Flexor digiti minimi brevis'],ci:1,
+ expl:'Ulnar nerve. This is the medial half of profundus, the same muscle whose lateral half is median.'},
+
+{id:'fpl',name:'Flexor pollicis longus',reg:['antforearm'],layer:'anterior forearm, deep',
+ action:'Flexes the thumb at the CMC, MCP, and IP joints',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'at the thumb',a:[['thumb'],['pollicis']]}],
+ nerve:'Anterior interosseous nerve, from median nerve',roots:'C8, T1',cord:'med',
+ nkeys:['anterior interosseous','ain','median'],ngroup:'ain',
+ nlabel:'Anterior interosseous nerve',
+ mnem:'Pollicis = thumb; longus reaches the distal thumb',
+ vig:'A patient cannot flex the thumb at the IP joint. Which muscle is affected?',
+ ask:'muscle',opts:['Flexor pollicis brevis','Flexor pollicis longus','Adductor pollicis','Opponens pollicis'],ci:1,
+ expl:'Anterior interosseous nerve. Only flexor pollicis longus reaches the distal phalanx of the thumb, so IP flexion is its signature; brevis stops at the MCP.'},
+
+{id:'ecrl',name:'Extensor carpi radialis longus',reg:['postforearm'],layer:'posterior forearm, superficial',
+ action:'Extends the wrist; abducts the hand (radial deviation)',
+ acts:[{l:'extension',a:[['extension']]},{l:'radial deviation (abduction)',a:[['radi','deviation'],['abduction']]}],
+ nerve:'Radial nerve',roots:'C6, C7',cord:'post',
+ nkeys:['radial'],ngroup:'radial',
+ mnem:'Radialis = radial deviation; extensor = extension',
+ vig:'A patient has weak wrist extension and radial deviation. Which superficial extensor is affected?',
+ ask:'muscle',opts:['Extensor carpi ulnaris','Extensor carpi radialis longus','Extensor digitorum','Flexor carpi radialis'],ci:1,
+ expl:'Radial nerve proper, before it gives off the deep branch. Extension with radial deviation is the radialis pattern.'},
+
+{id:'ecrb',name:'Extensor carpi radialis brevis',reg:['postforearm'],layer:'posterior forearm, superficial',
+ action:'Extends the wrist; abducts the hand (radial deviation)',
+ acts:[{l:'extension',a:[['extension']]},{l:'radial deviation (abduction)',a:[['radi','deviation'],['abduction']]}],
+ nerve:'Deep branch of radial nerve',roots:'C6, C7',cord:'post',
+ nkeys:['deep radial','radial'],ngroup:'pin',
+ nlabel:'Posterior interosseous (deep radial) nerve',
+ mnem:'Brevis has the same wrist actions as longus',
+ vig:'A deep radial nerve lesion weakens wrist extension and radial deviation. Which muscle is involved?',
+ ask:'muscle',opts:['Extensor carpi radialis longus','Extensor carpi radialis brevis','Extensor carpi ulnaris','Brachioradialis'],ci:1,
+ expl:'Brevis sits on the deep branch while longus is on the radial nerve proper. The nerve separates them, not the action.'},
+
+{id:'edig',name:'Extensor digitorum',reg:['postforearm'],layer:'posterior forearm, superficial',
+ action:'Extends the MCP joints of digits 2-4; assists IP extension through the extensor expansion; assists wrist extension',
+ acts:[{l:'extension',a:[['extension']]},{l:'MCP joints',a:[['mcp'],['metacarpophalangeal']]}],
+ nerve:'Posterior interosseous nerve / deep radial branch',roots:'C6, C7, C8',cord:'post',
+ nkeys:['posterior interosseous','pin','deep radial','radial'],ngroup:'pin',
+ nlabel:'Posterior interosseous (deep radial) nerve',
+ mnem:'Digitorum extends the digits',
+ vig:'A patient cannot extend the MCP joints of the index, middle, and ring fingers. Which muscle is weak?',
+ ask:'muscle',opts:['Extensor indicis','Extensor digiti minimi','Extensor digitorum','Extensor pollicis longus'],ci:2,
+ expl:'Posterior interosseous nerve. A PIN lesion gives finger drop without wrist drop, because extensor carpi radialis longus is still supplied by the radial nerve proper.'},
+
+{id:'edm',name:'Extensor digiti minimi',reg:['postforearm'],layer:'posterior forearm, superficial',
+ action:'Extends the little finger at the MCP and IP joints; assists wrist extension',
+ acts:[{l:'extension',a:[['extension']]},{l:'little finger',a:[['little'],['minimi'],['fifth'],['digit 5']]}],
+ nerve:'Posterior interosseous nerve / deep radial branch',roots:'C7, C8',cord:'post',
+ nkeys:['posterior interosseous','pin','deep radial','radial'],ngroup:'pin',
+ nlabel:'Posterior interosseous (deep radial) nerve',
+ mnem:'Minimi = little finger',
+ vig:'A patient cannot independently extend the little finger. Which muscle is affected?',
+ ask:'muscle',opts:['Extensor digitorum','Extensor digiti minimi','Abductor digiti minimi','Extensor indicis'],ci:1,
+ expl:'Posterior interosseous nerve. It lets the little finger extend on its own, the way extensor indicis does for the index.'},
+
+{id:'ecu',name:'Extensor carpi ulnaris',reg:['postforearm'],layer:'posterior forearm, superficial',
+ action:'Extends the wrist; adducts the hand (ulnar deviation)',
+ acts:[{l:'extension',a:[['extension']]},{l:'ulnar deviation (adduction)',a:[['ulna','deviation'],['adduction']]}],
+ nerve:'Posterior interosseous nerve / deep radial branch',roots:'C7, C8',cord:'post',
+ nkeys:['posterior interosseous','pin','deep radial','radial'],ngroup:'pin',
+ nlabel:'Posterior interosseous (deep radial) nerve',
+ mnem:'ECU extends and pulls toward the ulna',
+ vig:'A patient has weak wrist extension and ulnar deviation. Which muscle is affected?',
+ ask:'muscle',opts:['Flexor carpi ulnaris','Extensor carpi radialis brevis','Extensor carpi ulnaris','Extensor digitorum'],ci:2,
+ expl:'Posterior interosseous nerve. Acting with flexor carpi ulnaris it gives pure ulnar deviation, since the flexion and extension cancel out.'},
+
+{id:'apl',name:'Abductor pollicis longus',reg:['postforearm'],layer:'posterior forearm, deep',
+ action:'Abducts the thumb at the CMC joint',
+ acts:[{l:'abduction',a:[['abduction']]},{l:'at the thumb',a:[['thumb'],['pollicis']]}],
+ nerve:'Posterior interosseous nerve',roots:'C7, C8',cord:'post',
+ nkeys:['posterior interosseous','pin','deep radial','radial'],ngroup:'pin',
+ nlabel:'Posterior interosseous (deep radial) nerve',
+ mnem:'APL = Abducts Pollicis Longus',
+ vig:'A patient cannot abduct the thumb at the CMC joint. Which deep posterior forearm muscle is weak?',
+ ask:'muscle',opts:['Abductor pollicis brevis','Abductor pollicis longus','Extensor pollicis brevis','Adductor pollicis'],ci:1,
+ expl:'Posterior interosseous nerve. Keep the pair straight: abductor pollicis longus is radial, abductor pollicis brevis is median via the recurrent branch.'},
+
+{id:'epb',name:'Extensor pollicis brevis',reg:['postforearm'],layer:'posterior forearm, deep',
+ action:'Extends the thumb at the CMC and MCP joints',
+ acts:[{l:'extension',a:[['extension']]},{l:'at the thumb',a:[['thumb'],['pollicis']]}],
+ nerve:'Posterior interosseous nerve',roots:'C7, C8',cord:'post',
+ nkeys:['posterior interosseous','pin','deep radial','radial'],ngroup:'pin',
+ nlabel:'Posterior interosseous (deep radial) nerve',
+ mnem:'Brevis acts more proximally at the thumb',
+ vig:'A patient can extend the thumb IP joint but has weak MCP extension. Which muscle is affected?',
+ ask:'muscle',opts:['Extensor pollicis longus','Extensor pollicis brevis','Abductor pollicis longus','Extensor indicis'],ci:1,
+ expl:'Posterior interosseous nerve. Brevis stops at the MCP; longus carries on to the IP joint, which is why IP extension is spared here.'},
+
+{id:'epl',name:'Extensor pollicis longus',reg:['postforearm'],layer:'posterior forearm, deep',
+ action:'Extends the thumb at the CMC, MCP, and IP joints',
+ acts:[{l:'extension',a:[['extension']]},{l:'at the thumb',a:[['thumb'],['pollicis']]}],
+ nerve:'Posterior interosseous nerve',roots:'C7, C8',cord:'post',
+ nkeys:['posterior interosseous','pin','deep radial','radial'],ngroup:'pin',
+ nlabel:'Posterior interosseous (deep radial) nerve',
+ mnem:'Longus reaches the distal thumb/IP joint',
+ vig:'A patient cannot extend the thumb at the IP joint. Which muscle is affected?',
+ ask:'muscle',opts:['Extensor pollicis brevis','Extensor indicis','Extensor pollicis longus','Abductor pollicis longus'],ci:2,
+ expl:'Posterior interosseous nerve. The only thumb extensor reaching the IP joint, and it forms the ulnar border of the anatomical snuffbox.'},
+
+{id:'eind',name:'Extensor indicis',reg:['postforearm'],layer:'posterior forearm, deep',
+ action:'Extends the index finger at the MCP and IP joints',
+ acts:[{l:'extension',a:[['extension']]},{l:'index finger',a:[['index'],['indicis']]}],
+ nerve:'Posterior interosseous nerve',roots:'C7, C8',cord:'post',
+ nkeys:['posterior interosseous','pin','deep radial','radial'],ngroup:'pin',
+ nlabel:'Posterior interosseous (deep radial) nerve',
+ mnem:'Indicis = index finger',
+ vig:'A patient cannot independently extend the index finger. Which muscle is weak?',
+ ask:'muscle',opts:['Extensor digitorum','Extensor indicis','Extensor digiti minimi','Lumbricals 1-2'],ci:1,
+ expl:'Posterior interosseous nerve. Extensor indicis is what allows pointing with the other fingers folded down.'},
+
+{id:'lumb12',name:'Lumbricals 1-2 (digits 2-3)',reg:['hand'],layer:'intrinsic hand, central compartment',
+ action:'Flex the MCP joints and extend the IP joints of the index and middle fingers',
+ acts:[{l:'MCP flexion',a:[['flexion']]},{l:'IP extension',a:[['extension']]}],
+ nerve:'Median nerve',roots:'C8, T1',cord:'med',
+ nkeys:['median'],ngroup:'median',
+ mnem:'Lumbricals flex MCP and extend IP; lateral 2 are median',
+ vig:'A median nerve injury causes loss of MCP flexion with IP extension in digits 2-3. Which muscles are affected?',
+ ask:'muscle',opts:['Lumbricals 3-4','Dorsal interossei','Lumbricals 1-2','Palmar interossei'],ci:2,
+ expl:'Median nerve. The lateral two lumbricals are median and the medial two are ulnar, the same lateral to medial split seen in flexor digitorum profundus.'},
+
+{id:'lumb34',name:'Lumbricals 3-4 (digits 4-5)',reg:['hand'],layer:'intrinsic hand, central compartment',
+ action:'Flex the MCP joints and extend the IP joints of the ring and little fingers',
+ acts:[{l:'MCP flexion',a:[['flexion']]},{l:'IP extension',a:[['extension']]}],
+ nerve:'Ulnar nerve',roots:'C8, T1',cord:'med',
+ nkeys:['ulnar'],ngroup:'ulnar',
+ mnem:'Lumbricals flex MCP and extend IP; medial 2 are ulnar',
+ vig:'An ulnar nerve injury causes loss of MCP flexion with IP extension in digits 4-5. Which muscles are affected?',
+ ask:'muscle',opts:['Lumbricals 1-2','Lumbricals 3-4','Palmar interossei','Flexor digiti minimi brevis'],ci:1,
+ expl:'Ulnar nerve. Their loss drives the ulnar claw: the MCPs hyperextend and the IPs flex in the ring and little fingers.'},
+
+{id:'dorsint',name:'Dorsal interossei',reg:['hand'],layer:'intrinsic hand, interossei',
+ action:'Abduct digits 2-4 at the MCP joints; flex MCP joints and extend IP joints',
+ acts:[{l:'abduction',a:[['abduction']]},{l:'MCP flexion',a:[['flexion']]}],
+ nerve:'Deep branch of ulnar nerve',roots:'C8, T1',cord:'med',
+ nkeys:['deep ulnar','ulnar'],ngroup:'deepulnar',
+ nlabel:'Deep branch of ulnar nerve',
+ mnem:'DAB: Dorsal interossei ABduct',
+ vig:'A patient cannot spread the fingers apart. Which intrinsic muscles are weak?',
+ ask:'muscle',opts:['Palmar interossei','Lumbricals','Dorsal interossei','Thenar muscles'],ci:2,
+ expl:'Deep branch of the ulnar nerve. DAB means dorsal interossei abduct. PAD means palmar interossei adduct.'},
+
+{id:'palmint',name:'Palmar interossei',reg:['hand'],layer:'intrinsic hand, interossei',
+ action:'Adduct digits 2, 4, and 5 at the MCP joints; flex MCP joints and extend IP joints',
+ acts:[{l:'adduction',a:[['adduction']]},{l:'MCP flexion',a:[['flexion']]}],
+ nerve:'Deep branch of ulnar nerve',roots:'C8, T1',cord:'med',
+ nkeys:['deep ulnar','ulnar'],ngroup:'deepulnar',
+ nlabel:'Deep branch of ulnar nerve',
+ mnem:'PAD: Palmar interossei ADduct',
+ vig:'A patient cannot bring the fingers together. Which intrinsic muscles are weak?',
+ ask:'muscle',opts:['Dorsal interossei','Palmar interossei','Lumbricals 3-4','Adductor pollicis'],ci:1,
+ expl:'Deep branch of the ulnar nerve. Both sets of interossei also flex the MCPs and extend the IPs, which is why they share the lumbrical action.'},
+
+{id:'apb',name:'Abductor pollicis brevis',reg:['hand'],layer:'thenar eminence',
+ action:'Abducts the thumb at the CMC and MCP joints',
+ acts:[{l:'abduction',a:[['abduction']]},{l:'at the thumb',a:[['thumb'],['pollicis']]}],
+ nerve:'Recurrent branch of median nerve',roots:'C8, T1',cord:'med',
+ nkeys:['recurrent','median'],ngroup:'recurrent',
+ nlabel:'Recurrent branch of median nerve',
+ mnem:'Thenar OAF: Opponens, Abductor, Flexor',
+ vig:'A recurrent median nerve injury causes weak thumb abduction. Which muscle is affected?',
+ ask:'muscle',opts:['Abductor pollicis longus','Abductor pollicis brevis','Opponens pollicis','Adductor pollicis'],ci:1,
+ expl:'Recurrent branch of the median nerve, the branch compressed in carpal tunnel syndrome, which is why thenar wasting shows up there.'},
+
+{id:'fpb',name:'Flexor pollicis brevis',reg:['hand'],layer:'thenar eminence',
+ action:'Flexes the thumb at the CMC and MCP joints',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'at the thumb',a:[['thumb'],['pollicis']]}],
+ nerve:'Recurrent branch of median nerve',roots:'C8, T1',cord:'med',
+ nkeys:['recurrent','median'],ngroup:'recurrent',
+ nlabel:'Recurrent branch of median nerve',
+ mnem:'Thenar OAF: Opponens, Abductor, Flexor',
+ vig:'A patient cannot flex the thumb at the MCP joint. Which thenar muscle is weak?',
+ ask:'muscle',opts:['Flexor pollicis longus','Opponens pollicis','Flexor pollicis brevis','Adductor pollicis'],ci:2,
+ expl:'Recurrent branch of the median nerve. Brevis works the MCP; longus is the one that reaches the IP joint.'},
+
+{id:'oppoll',name:'Opponens pollicis',reg:['hand'],layer:'thenar eminence',
+ action:'Opposes the thumb at the CMC joint',
+ acts:[{l:'opposition',a:[['oppos']]}],
+ nerve:'Recurrent branch of median nerve',roots:'C8, T1',cord:'med',
+ nkeys:['recurrent','median'],ngroup:'recurrent',
+ nlabel:'Recurrent branch of median nerve',
+ mnem:'Opponens performs opposition',
+ vig:'A patient cannot bring the thumb across the palm to touch the fingertips. Which muscle is affected?',
+ ask:'muscle',opts:['Adductor pollicis','Abductor pollicis brevis','Flexor pollicis brevis','Opponens pollicis'],ci:3,
+ expl:'Recurrent branch of the median nerve. Opposition is the movement that makes the thumb useful, and it goes early in carpal tunnel syndrome.'},
+
+{id:'addpoll',name:'Adductor pollicis',reg:['hand'],layer:'deep palm / thumb',
+ action:'Adducts the thumb at the CMC and MCP joints',
+ acts:[{l:'adduction',a:[['adduction']]},{l:'at the thumb',a:[['thumb'],['pollicis']]}],
+ nerve:'Deep branch of ulnar nerve',roots:'C8, T1',cord:'med',
+ nkeys:['deep ulnar','ulnar'],ngroup:'deepulnar',
+ nlabel:'Deep branch of ulnar nerve',
+ mnem:'Adductor pollicis is the ulnar-innervated thumb adductor',
+ vig:'A patient cannot firmly hold a sheet of paper between the thumb and index finger. Which muscle is weak?',
+ ask:'muscle',opts:['Abductor pollicis brevis','Flexor pollicis longus','Adductor pollicis','Opponens pollicis'],ci:2,
+ expl:'Deep branch of the ulnar nerve, the one thumb muscle that is not median. Its weakness produces the Froment sign, where the thumb IP joint flexes to compensate.'},
+
+{id:'abdmin',name:'Abductor digiti minimi',reg:['hand'],layer:'hypothenar eminence',
+ action:'Abducts the little finger at the MCP joint',
+ acts:[{l:'abduction',a:[['abduction']]},{l:'little finger',a:[['little'],['minimi'],['fifth'],['digit 5']]}],
+ nerve:'Deep branch of ulnar nerve',roots:'C8, T1',cord:'med',
+ nkeys:['deep ulnar','ulnar'],ngroup:'deepulnar',
+ nlabel:'Deep branch of ulnar nerve',
+ mnem:'Abductor + minimi = abducts the little finger',
+ vig:'A patient cannot move the little finger away from the ring finger. Which muscle is affected?',
+ ask:'muscle',opts:['Extensor digiti minimi','Abductor digiti minimi','Palmar interossei','Opponens digiti minimi'],ci:1,
+ expl:'Deep branch of the ulnar nerve. The hypothenar group mirrors the thenar group with an abductor, flexor, and opponens, but all of it is ulnar.'},
+
+{id:'flexmin',name:'Flexor digiti minimi brevis',reg:['hand'],layer:'hypothenar eminence',
+ action:'Flexes the little finger at the MCP joint',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'little finger',a:[['little'],['minimi'],['fifth'],['digit 5']]}],
+ nerve:'Deep branch of ulnar nerve',roots:'C8, T1',cord:'med',
+ nkeys:['deep ulnar','ulnar'],ngroup:'deepulnar',
+ nlabel:'Deep branch of ulnar nerve',
+ mnem:'Flexor + minimi = flexes the little finger',
+ vig:'A patient cannot flex the little finger at the MCP joint. Which intrinsic muscle is weak?',
+ ask:'muscle',opts:['Flexor digitorum profundus (digits 4-5)','Lumbricals 3-4','Flexor digiti minimi brevis','Abductor digiti minimi'],ci:2,
+ expl:'Deep branch of the ulnar nerve. It acts at the MCP joint only; the long flexors handle the PIP and DIP.'},
+
+{id:'oppmin',name:'Opponens digiti minimi',reg:['hand'],layer:'hypothenar eminence',
+ action:'Opposes the little finger at the CMC joint',
+ acts:[{l:'opposition',a:[['oppos']]}],
+ nerve:'Deep branch of ulnar nerve',roots:'C8, T1',cord:'med',
+ nkeys:['deep ulnar','ulnar'],ngroup:'deepulnar',
+ nlabel:'Deep branch of ulnar nerve',
+ mnem:'Opponens digiti minimi opposes digit 5',
+ vig:'A patient cannot cup the hand by opposing the fifth metacarpal. Which muscle is affected?',
+ ask:'muscle',opts:['Abductor digiti minimi','Flexor digiti minimi brevis','Opponens pollicis','Opponens digiti minimi'],ci:3,
+ expl:'Deep branch of the ulnar nerve. It rotates the fifth metacarpal to deepen the palm, which is what lets the hand cup around an object.'}
+]
+});
+
+</script>
+<script>
+MT.register({
+  kind:'muscle', limb:'lower',
+  id:'lower-extremity',
+  title:'Lower extremity',
+  subtitle:'muscle table',
+  hero:'From the hip to the toes, one nerve at a time.',
+  blurb:'Thirty-five muscles across the gluteal region, thigh, leg, and foot. Color marks which nerve group supplies each muscle, so the femoral, obturator, gluteal, sciatic, and fibular territories separate out as you work.',
+  regions:[
+    {k:'all',n:'All'},
+    {k:'hip',n:'Hip'},
+    {k:'knee',n:'Knee'},
+    {k:'ankle',n:'Ankle'},
+    {k:'foot',n:'Foot'},
+    {k:'ham',n:'Hamstrings',tag:'ham'},
+    {k:'quad',n:'Quadriceps',tag:'quad'}
+  ],
+  cords:[
+    {k:'lumbar',   color:'#a86a0b', label:'Anterior rami, L1 to L4', list:'psoas major and minor'},
+    {k:'femoral',  color:'#2c5893', label:'Femoral nerve',           list:'quadriceps, sartorius, iliacus, pectineus'},
+    {k:'obturator',color:'#66499b', label:'Obturator nerve',         list:'adductors, gracilis, obturator externus'},
+    {k:'gluteal',  color:'#9d3651', label:'Gluteal nerves',          list:'superior to the abductors, inferior to gluteus maximus'},
+    {k:'sacral',   color:'#7a5c2e', label:'Sacral plexus',           list:'piriformis, obturator internus, quadratus femoris'},
+    {k:'tibial',   color:'#1a6a60', label:'Tibial nerve',            list:'hamstrings, posterior leg'},
+    {k:'fibular',  color:'#4a7a2b', label:'Fibular nerves',          list:'deep to the anterior leg, superficial to the lateral leg'}
+  ],
+  cordNote:'Adductor magnus is split. The adductor portion runs on the obturator nerve and the hamstring portion on the tibial division of the sciatic nerve.',
+  muscles:[
+{id:'le-adductor-brevis',name:'Adductor brevis',reg:['hip'],layer:'Hip',
+ action:'Adduction',
+ acts:[{l:'adduction',a:[['adduction']]}],
+ nerve:'Obturator nerve',roots:'L2 to L4',cord:'obturator',
+ nkeys:['obturator'],
+ mnem:'Sits deep to adductor longus, same nerve and same action.',
+ vig:'A patient with an obturator nerve lesion has weak hip adduction. Which adductor lies deep to adductor longus and shares its nerve supply?',
+ ask:'muscle',opts:['Adductor magnus','Adductor brevis','Pectineus','Gracilis'],ci:1,
+ expl:'Obturator nerve, L2 to L4. Adductor brevis adducts the hip in the medial compartment of the thigh.'},
+
+{id:'le-adductor-longus',name:'Adductor longus',reg:['hip'],layer:'Hip',
+ action:'Adduction',
+ acts:[{l:'adduction',a:[['adduction']]}],
+ nerve:'Obturator nerve',roots:'L2 to L4',cord:'obturator',
+ nkeys:['obturator'],
+ mnem:'One of the medial compartment adductors on the obturator nerve.',
+ vig:'A patient undergoes pelvic lymph node dissection and later has weakness bringing the thighs together with numbness along the medial thigh. Which nerve was injured?',
+ ask:'nerve',opts:['Femoral nerve','Obturator nerve','Sciatic nerve','Inferior gluteal nerve'],ci:1,
+ expl:'Obturator nerve, L2 to L4, supplies the medial compartment adductors. Medial thigh numbness is the sensory clue.'},
+
+{id:'le-adductor-magnus',name:'Adductor magnus',reg:['hip'],layer:'Hip',
+ action:'Adduction. The adductor portion assists hip flexion and the hamstring portion assists hip extension',
+ acts:[{l:'adduction',a:[['adduction']]}],
+ nerve:'Adductor portion: posterior division of the obturator nerve. Hamstring portion: tibial division of the sciatic nerve',roots:'L2 to L4',cord:'obturator',
+ nkeys:['obturator','tibial'],
+ mnem:'A split muscle. The adductor part is obturator, the hamstring part is tibial.',
+ vig:'After pelvic trauma a patient cannot adduct the thigh and has numbness over the lower medial thigh, while hip flexion and extension are preserved. Which muscle is primarily affected?',
+ ask:'muscle',opts:['Adductor longus','Gracilis','Adductor magnus','Pectineus'],ci:2,
+ expl:'The adductor portion runs on the posterior division of the obturator nerve, and the hamstring portion is supplied by the tibial division of the sciatic nerve.'},
+
+{id:'le-gluteus-maximus',name:'Gluteus maximus',reg:['hip'],layer:'Hip',
+ action:'Extension (hip), lateral rotation',
+ acts:[{l:'extension',a:[['extension']]},{l:'lateral rotation',a:[['lateral','rotation']]}],
+ nerve:'Inferior gluteal nerve',roots:'L5 to S2',cord:'gluteal',
+ nkeys:['inferior gluteal','gluteal'],
+ mnem:'The stair climbing and chair rising muscle.',
+ vig:'A 50-year-old woman has trouble climbing stairs and rising from a chair after posterior hip replacement. Examination shows weak hip extension and gluteal atrophy. Which nerve was injured?',
+ ask:'nerve',opts:['Superior gluteal nerve','Inferior gluteal nerve','Sciatic nerve','Obturator nerve'],ci:1,
+ expl:'Inferior gluteal nerve to gluteus maximus. Difficulty rising from a seat and climbing stairs is the classic presentation.'},
+
+{id:'le-gluteus-medius',name:'Gluteus medius',reg:['hip'],layer:'Hip',
+ action:'Abduction, medial rotation',
+ acts:[{l:'abduction',a:[['abduction']]},{l:'medial rotation',a:[['medial','rotation']]}],
+ nerve:'Superior gluteal nerve',roots:'',cord:'gluteal',
+ nkeys:['superior gluteal','gluteal'],
+ mnem:'Gluteus medius and minimus keep the pelvis level when you stand on one leg.',
+ vig:'After a misplaced gluteal injection a patient develops a waddling gait with the pelvis dropping on the side opposite the lesion. Which muscle is primarily weakened?',
+ ask:'muscle',opts:['Gluteus maximus','Gluteus medius','Piriformis','Quadratus femoris'],ci:1,
+ expl:'Superior gluteal nerve. Weak hip abductors let the pelvis drop on the unsupported side, giving the Trendelenburg gait.'},
+
+{id:'le-gluteus-minimus',name:'Gluteus minimus',reg:['hip'],layer:'Hip',
+ action:'Abduction, medial rotation',
+ acts:[{l:'abduction',a:[['abduction']]},{l:'medial rotation',a:[['medial','rotation']]}],
+ nerve:'Superior gluteal nerve',roots:'',cord:'gluteal',
+ nkeys:['superior gluteal','gluteal'],
+ mnem:'Same nerve and same actions as gluteus medius, sitting deep to it.',
+ vig:'A patient with a superior gluteal nerve injury has weak hip abduction and medial rotation. Which muscle lies deep to gluteus medius and shares both actions?',
+ ask:'muscle',opts:['Gluteus minimus','Gluteus maximus','Obturator externus','Tensor fasciae latae'],ci:0,
+ expl:'Superior gluteal nerve. Gluteus minimus abducts and medially rotates the hip alongside gluteus medius.'},
+
+{id:'le-iliacus',name:'Iliacus',reg:['hip'],layer:'Hip',
+ action:'Flexion (hip)',
+ acts:[{l:'flexion',a:[['flexion']]}],
+ nerve:'Femoral nerve',roots:'L2, L3',cord:'femoral',
+ nkeys:['femoral'],
+ mnem:'Iliacus and psoas act together as iliopsoas, the main hip flexor.',
+ vig:'A 34-year-old man develops weak hip flexion and numbness over the anterior thigh after a pelvic mass compresses the femoral nerve near the inguinal ligament. Which muscle accounts for the lost hip flexion?',
+ ask:'muscle',opts:['Gluteus maximus','Iliacus','Adductor longus','Piriformis'],ci:1,
+ expl:'Femoral nerve. Iliacus works with psoas as iliopsoas, and both lie in femoral nerve territory.'},
+
+{id:'le-obturator-externus',name:'Obturator externus',reg:['hip'],layer:'Hip',
+ action:'Lateral rotation',
+ acts:[{l:'lateral rotation',a:[['lateral','rotation']]}],
+ nerve:'Obturator nerve',roots:'L2 to L4',cord:'obturator',
+ nkeys:['obturator'],
+ mnem:'This is the obturator muscle that really is on the obturator nerve.',
+ vig:'A patient develops weak hip adduction and lateral rotation with numbness over the medial thigh after an obturator hernia. Which lateral rotator is supplied by the injured nerve?',
+ ask:'muscle',opts:['Obturator internus','Piriformis','Obturator externus','Quadratus femoris'],ci:2,
+ expl:'Obturator nerve, L2 to L4. Obturator externus laterally rotates the hip and sits in the medial compartment with the adductors.'},
+
+{id:'le-obturator-internus',name:'Obturator internus',reg:['hip'],layer:'Hip',
+ action:'Lateral rotation',
+ acts:[{l:'lateral rotation',a:[['lateral','rotation']]}],
+ nerve:'Nerve to obturator internus, from the sacral plexus',roots:'L5 to S2',cord:'sacral',
+ nkeys:['obturator internus','sacral'],
+ mnem:'Despite the name, it does not run on the obturator nerve.',
+ vig:'A patient has weak lateral rotation of the hip. Which lateral rotator is supplied by its own nerve from the sacral plexus rather than by the obturator nerve?',
+ ask:'muscle',opts:['Obturator externus','Obturator internus','Pectineus','Gracilis'],ci:1,
+ expl:'Obturator internus is supplied by the nerve to obturator internus from the sacral plexus, L5 to S2. Obturator externus is the one on the obturator nerve.'},
+
+{id:'le-pectineus',name:'Pectineus',reg:['hip'],layer:'Hip',
+ action:'Flexion, adduction, lateral rotation',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'adduction',a:[['adduction']]},{l:'lateral rotation',a:[['lateral','rotation']]}],
+ nerve:'Femoral nerve, with a variable obturator or accessory obturator contribution',roots:'L2, L3',cord:'femoral',
+ nkeys:['femoral'],
+ mnem:'Femoral supply is the constant one. An obturator contribution occurs as a variation.',
+ vig:'A patient has mild weakness of hip flexion and adduction after a femoral nerve injury. Which muscle contributes to both movements?',
+ ask:'muscle',opts:['Gracilis','Pectineus','Gluteus medius','Semitendinosus'],ci:1,
+ expl:'Pectineus flexes, adducts, and laterally rotates the hip. Femoral supply is constant, with a variable obturator or accessory obturator contribution.'},
+
+{id:'le-piriformis',name:'Piriformis',reg:['hip'],layer:'Hip',
+ action:'Lateral rotation',
+ acts:[{l:'lateral rotation',a:[['lateral','rotation']]}],
+ nerve:'Anterior rami S1 and S2, through the nerve to piriformis',roots:'S1, S2',cord:'sacral',
+ nkeys:['piriformis','sacral','s1','s2'],
+ mnem:'The sciatic nerve passes below it, and sometimes through it.',
+ vig:'A patient has weak lateral rotation at the hip, and the sciatic nerve is found passing through rather than below a gluteal region muscle. Which muscle is involved?',
+ ask:'muscle',opts:['Obturator internus','Quadratus femoris','Piriformis','Gluteus minimus'],ci:2,
+ expl:'Piriformis laterally rotates the hip. Standard supply is the anterior rami of S1 and S2 through the nerve to piriformis, with superior gluteal contributions described as a variation.'},
+
+{id:'le-psoas-major-minor',name:'Psoas major and minor',reg:['hip'],layer:'Hip',
+ action:'Flexion and side bending of the spine',
+ acts:[{l:'spine flexion and side bending',a:[['spine'],['trunk'],['sidebend'],['side','bend']]}],
+ nerve:'Anterior rami of L1 to L4',roots:'L1 to L4',cord:'lumbar',
+ nkeys:['anterior rami','lumbar plexus','l1'],
+ mnem:'Psoas attaches to the lumbar spine, so it bends the trunk as well as flexing the hip.',
+ vig:'A 65-year-old man with advanced lumbar spondylosis has difficulty flexing his hip and bending his trunk to the side. He is weak lifting the leg while lying flat, but distal sensation is intact. Which nerve supply is affected?',
+ ask:'nerve',opts:['Femoral nerve','Obturator nerve','Anterior rami of L1 to L4','Superior gluteal nerve'],ci:2,
+ expl:'Psoas major and minor are supplied directly by the anterior rami of L1 to L4, which is why trunk side bending is affected along with hip flexion.'},
+
+{id:'le-quadratus-femoris',name:'Quadratus femoris',reg:['hip'],layer:'Hip',
+ action:'Lateral rotation, adduction',
+ acts:[{l:'lateral rotation',a:[['lateral','rotation']]},{l:'adduction',a:[['adduction']]}],
+ nerve:'Sacral plexus nerve',roots:'',cord:'sacral',
+ nkeys:['sacral'],
+ mnem:'A short lateral rotator running off the sacral plexus.',
+ vig:'Following a pelvic fracture a patient has weak lateral rotation and adduction at the hip. Which muscle supplied by a sacral plexus nerve produces both movements?',
+ ask:'muscle',opts:['Piriformis','Obturator externus','Quadratus femoris','Gluteus medius'],ci:2,
+ expl:'Quadratus femoris laterally rotates and adducts the hip and is supplied by a nerve from the sacral plexus.'},
+
+{id:'le-tensor-fasciae-latae',name:'Tensor fasciae latae',reg:['hip'],layer:'Hip',
+ action:'Flexion, abduction, medial rotation',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'abduction',a:[['abduction']]},{l:'medial rotation',a:[['medial','rotation']]}],
+ nerve:'Superior gluteal nerve',roots:'',cord:'gluteal',
+ nkeys:['superior gluteal','gluteal'],
+ mnem:'The third muscle on the superior gluteal nerve, with gluteus medius and minimus.',
+ vig:'A patient with a superior gluteal nerve lesion is weak in hip flexion, abduction, and medial rotation. Which of the three muscles on that nerve also flexes the hip?',
+ ask:'muscle',opts:['Gluteus medius','Gluteus minimus','Tensor fasciae latae','Gluteus maximus'],ci:2,
+ expl:'The superior gluteal nerve supplies gluteus medius, gluteus minimus, and tensor fasciae latae. Only tensor fasciae latae adds hip flexion.'},
+
+{id:'le-biceps-femoris',name:'Biceps femoris',reg:['hip','knee'],layer:'Hip and knee',
+ tags:['ham'],
+ action:'Extension (hip), flexion (knee)',
+ acts:[{l:'hip extension',a:[['hip','extension']]},{l:'knee flexion',a:[['knee','flexion']]}],
+ nerve:'Long head: tibial division of the sciatic nerve. Short head: common fibular branch of the sciatic nerve',roots:'L5 to S2',cord:'tibial',
+ nkeys:['sciatic','tibial','fibular','peroneal'],
+ mnem:'A hamstring with two heads on two different nerves.',
+ vig:'A 64-year-old woman develops numbness and tingling in the leg after a fracture, and a schwannoma is later found compressing the sciatic nerve. Which hamstring receives supply from both the tibial division and the common fibular branch?',
+ ask:'muscle',opts:['Semitendinosus','Semimembranosus','Biceps femoris','Gracilis'],ci:2,
+ expl:'The long head runs on the tibial division of the sciatic nerve and the short head on the common fibular branch. Like the other hamstrings it extends the hip and flexes the knee.'},
+
+{id:'le-gracilis',name:'Gracilis',reg:['hip','knee'],layer:'Hip and knee',
+ action:'Adduction (hip), flexion (knee)',
+ acts:[{l:'hip adduction',a:[['hip','adduction']]},{l:'knee flexion',a:[['knee','flexion']]}],
+ nerve:'Obturator nerve',roots:'L2 to L4',cord:'obturator',
+ nkeys:['obturator'],
+ mnem:'The only adductor that reaches past the knee.',
+ vig:'A patient with an obturator nerve lesion has weak hip adduction and mild weakness of knee flexion. Which medial compartment muscle crosses both joints?',
+ ask:'muscle',opts:['Adductor brevis','Gracilis','Pectineus','Adductor longus'],ci:1,
+ expl:'Obturator nerve, L2 to L4. Gracilis adducts the hip and also flexes the knee, since it is the one adductor crossing the knee.'},
+
+{id:'le-rectus-femoris',name:'Rectus femoris',reg:['hip','knee'],layer:'Hip and knee',
+ tags:['quad'],
+ action:'Flexion (hip), extension (knee)',
+ acts:[{l:'hip flexion',a:[['hip','flexion']]},{l:'knee extension',a:[['knee','extension']]}],
+ nerve:'Femoral nerve',roots:'L2, L3',cord:'femoral',
+ nkeys:['femoral'],
+ mnem:'The only quadriceps muscle that crosses the hip, so it flexes the hip as well.',
+ vig:'A 30-year-old man falls from a ladder onto his hip. He has pronounced weakness of hip flexion and knee extension, a reduced patellar reflex, and anterior thigh numbness. Which muscle is affected at both joints?',
+ ask:'muscle',opts:['Vastus lateralis','Rectus femoris','Sartorius','Gracilis'],ci:1,
+ expl:'Femoral nerve. Rectus femoris is the quadriceps muscle that crosses both the hip and the knee, so it flexes the hip and extends the knee.'},
+
+{id:'le-sartorius',name:'Sartorius',reg:['hip','knee'],layer:'Hip and knee',
+ action:'Flexion (hip and knee), abduction, lateral rotation',
+ acts:[{l:'hip flexion',a:[['hip','flexion']]},{l:'knee flexion',a:[['knee','flexion']]},{l:'abduction',a:[['abduction']]},{l:'lateral rotation',a:[['lateral','rotation']]}],
+ nerve:'Femoral nerve',roots:'L2, L3',cord:'femoral',
+ nkeys:['femoral'],
+ mnem:'The cross legged sitting muscle.',
+ vig:'A 28-year-old runner sustains a penetrating thigh injury. He has weakness of hip and knee flexion and difficulty crossing his legs. Which muscle produces that combination of movements?',
+ ask:'muscle',opts:['Rectus femoris','Gracilis','Sartorius','Semitendinosus'],ci:2,
+ expl:'Femoral nerve, L2 and L3. Sartorius flexes the hip and knee, abducts, and laterally rotates the hip, which together give the cross legged position.'},
+
+{id:'le-semimembranosus',name:'Semimembranosus',reg:['hip','knee'],layer:'Hip and knee',
+ tags:['ham'],
+ action:'Extension (hip), flexion (knee)',
+ acts:[{l:'hip extension',a:[['hip','extension']]},{l:'knee flexion',a:[['knee','flexion']]}],
+ nerve:'Tibial division of the sciatic nerve',roots:'L5 to S2',cord:'tibial',
+ nkeys:['tibial','sciatic'],
+ mnem:'Inserts on the medial condyle of the tibia.',
+ vig:'A patient has weak hip extension and knee flexion after a tibial nerve injury. Which hamstring inserts on the medial condyle of the tibia?',
+ ask:'muscle',opts:['Semitendinosus','Semimembranosus','Biceps femoris','Gastrocnemius'],ci:1,
+ expl:'Tibial division of the sciatic nerve, L5 to S2. Semimembranosus arises from the ischial tuberosity and inserts on the medial tibial condyle.'},
+
+{id:'le-semitendinosus',name:'Semitendinosus',reg:['hip','knee'],layer:'Hip and knee',
+ tags:['ham'],
+ action:'Extension (hip), flexion (knee)',
+ acts:[{l:'hip extension',a:[['hip','extension']]},{l:'knee flexion',a:[['knee','flexion']]}],
+ nerve:'Tibial division of the sciatic nerve',roots:'L5 to S2',cord:'tibial',
+ nkeys:['tibial','sciatic'],
+ mnem:'Hamstrings run from the ischial tuberosity, extend the hip, and flex the knee.',
+ vig:'A patient with a tibial nerve lesion after posterior knee dislocation has weak hip extension and knee flexion. Which hamstring inserts at the pes anserine?',
+ ask:'muscle',opts:['Biceps femoris','Semimembranosus','Semitendinosus','Popliteus'],ci:2,
+ expl:'Tibial division of the sciatic nerve, L5 to S2. Semitendinosus arises from the ischial tuberosity and inserts at the pes anserine.'},
+
+{id:'le-popliteus',name:'Popliteus',reg:['knee'],layer:'Knee',
+ action:'Flexion, unlocking the knee',
+ acts:[{l:'flexion',a:[['flexion']]},{l:'unlocking the knee',a:[['unlock']]}],
+ nerve:'Tibial nerve',roots:'',cord:'tibial',
+ nkeys:['tibial','sciatic'],
+ mnem:'Unlocks the extended knee so flexion can begin.',
+ vig:'A patient with a tibial nerve injury has difficulty initiating knee flexion from a fully extended position. Which muscle unlocks the knee?',
+ ask:'muscle',opts:['Gastrocnemius','Semitendinosus','Popliteus','Soleus'],ci:2,
+ expl:'Tibial nerve. Popliteus flexes the knee and unlocks it from full extension so that flexion can start.'},
+
+{id:'le-vastus-intermedius',name:'Vastus intermedius',reg:['knee'],layer:'Knee',
+ tags:['quad'],
+ action:'Extension (knee)',
+ acts:[{l:'extension',a:[['extension']]}],
+ nerve:'Femoral nerve',roots:'',cord:'femoral',
+ nkeys:['femoral'],
+ mnem:'Lies deep between vastus lateralis and vastus medialis.',
+ vig:'A patient with a femoral nerve lesion has weak knee extension. Which quadriceps muscle lies deep, between vastus lateralis and vastus medialis?',
+ ask:'muscle',opts:['Rectus femoris','Vastus intermedius','Sartorius','Popliteus'],ci:1,
+ expl:'Femoral nerve. Vastus intermedius extends the knee and sits deep between the other two vasti.'},
+
+{id:'le-vastus-lateralis',name:'Vastus lateralis',reg:['knee'],layer:'Knee',
+ tags:['quad'],
+ action:'Extension (knee)',
+ acts:[{l:'extension',a:[['extension']]}],
+ nerve:'Femoral nerve',roots:'',cord:'femoral',
+ nkeys:['femoral'],
+ mnem:'A pure knee extensor. Only rectus femoris crosses the hip.',
+ vig:'A patient with a femoral nerve lesion cannot extend the knee. Which quadriceps muscle lies on the lateral aspect of the thigh and acts only at the knee?',
+ ask:'muscle',opts:['Rectus femoris','Vastus lateralis','Sartorius','Biceps femoris'],ci:1,
+ expl:'Femoral nerve. The three vasti extend the knee only. Hip flexion belongs to rectus femoris.'},
+
+{id:'le-vastus-medialis',name:'Vastus medialis',reg:['knee'],layer:'Knee',
+ tags:['quad'],
+ action:'Extension (knee)',
+ acts:[{l:'extension',a:[['extension']]}],
+ nerve:'Femoral nerve',roots:'',cord:'femoral',
+ nkeys:['femoral'],
+ mnem:'A pure knee extensor on the medial side.',
+ vig:'A patient has weak knee extension after femoral nerve injury near the inguinal ligament. Which quadriceps muscle sits medially and acts only at the knee?',
+ ask:'muscle',opts:['Vastus medialis','Rectus femoris','Gracilis','Adductor longus'],ci:0,
+ expl:'Femoral nerve. Vastus medialis is part of the quadriceps and extends the knee.'},
+
+{id:'le-gastrocnemius',name:'Gastrocnemius',reg:['knee','ankle'],layer:'Knee and ankle',
+ action:'Flexion (knee), plantar flexion',
+ acts:[{l:'knee flexion',a:[['knee','flexion']]},{l:'plantar flexion',a:[['plantarflex'],['plantar','flex']]}],
+ nerve:'Tibial nerve',roots:'',cord:'tibial',
+ nkeys:['tibial','sciatic'],
+ mnem:'Crosses the knee and the ankle, so it does both.',
+ vig:'A patient with an S1 radiculopathy cannot stand on tiptoes and has numbness over the posterior leg and lateral heel. Which muscle crosses both the knee and the ankle to produce plantar flexion?',
+ ask:'muscle',opts:['Soleus','Gastrocnemius','Tibialis posterior','Popliteus'],ci:1,
+ expl:'Tibial nerve. Gastrocnemius and soleus are the primary plantar flexors, and gastrocnemius also flexes the knee.'},
+
+{id:'le-extensor-digitorum-longus',name:'Extensor digitorum longus',reg:['ankle'],layer:'Ankle',
+ action:'Dorsiflexion, toe extension (digits 2 to 5)',
+ acts:[{l:'dorsiflexion',a:[['dorsiflex'],['dorsi','flex']]},{l:'toe extension',a:[['toe','extension'],['digit','extension']]}],
+ nerve:'Deep fibular (peroneal) nerve',roots:'',cord:'fibular',
+ nkeys:['deep fibular','deep peroneal','fibular','peroneal'],
+ mnem:'Extends the lateral four toes and helps dorsiflex.',
+ vig:'A patient with a deep fibular nerve injury cannot extend the second through fifth toes. Which muscle produces that movement?',
+ ask:'muscle',opts:['Extensor hallucis longus','Extensor digitorum longus','Fibularis tertius','Flexor digitorum longus'],ci:1,
+ expl:'Deep fibular nerve, anterior compartment of the leg. Extensor digitorum longus extends the lateral four toes and assists dorsiflexion.'},
+
+{id:'le-flexor-digitorum-longus',name:'Flexor digitorum longus',reg:['ankle'],layer:'Ankle',
+ action:'Plantar flexion, toe flexion',
+ acts:[{l:'plantar flexion',a:[['plantarflex'],['plantar','flex']]},{l:'toe flexion',a:[['toe','flexion'],['digit','flexion']]}],
+ nerve:'Tibial nerve',roots:'',cord:'tibial',
+ nkeys:['tibial','sciatic'],
+ mnem:'Flexes the toes and helps plantar flex.',
+ vig:'A patient with tarsal tunnel syndrome has weak toe flexion and numbness over the sole. Which posterior compartment muscle flexes the lateral four toes?',
+ ask:'muscle',opts:['Flexor hallucis longus','Tibialis posterior','Flexor digitorum longus','Soleus'],ci:2,
+ expl:'Tibial nerve, posterior compartment of the leg. Flexor digitorum longus flexes the toes and assists plantar flexion.'},
+
+{id:'le-flexor-hallucis-longus',name:'Flexor hallucis longus',reg:['ankle'],layer:'Ankle',
+ action:'Plantar flexion, big toe flexion',
+ acts:[{l:'plantar flexion',a:[['plantarflex'],['plantar','flex']]},{l:'big toe flexion',a:[['hallucis'],['big','toe'],['great','toe']]}],
+ nerve:'Tibial nerve',roots:'',cord:'tibial',
+ nkeys:['tibial','sciatic'],
+ mnem:'Hallucis means big toe.',
+ vig:'A patient with a tibial nerve lesion cannot flex the big toe. Which muscle produces that movement?',
+ ask:'muscle',opts:['Flexor digitorum longus','Flexor hallucis longus','Extensor hallucis longus','Tibialis posterior'],ci:1,
+ expl:'Tibial nerve, posterior compartment of the leg. Flexor hallucis longus flexes the big toe and assists plantar flexion.'},
+
+{id:'le-soleus',name:'Soleus',reg:['ankle'],layer:'Ankle',
+ action:'Plantar flexion',
+ acts:[{l:'plantar flexion',a:[['plantarflex'],['plantar','flex']]}],
+ nerve:'Tibial nerve',roots:'',cord:'tibial',
+ nkeys:['tibial','sciatic'],
+ mnem:'Deep to gastrocnemius, and plantar flexion only.',
+ vig:'A patient cannot stand on tiptoes after a tibial nerve injury. Which primary plantar flexor lies deep to gastrocnemius and does not cross the knee?',
+ ask:'muscle',opts:['Gastrocnemius','Soleus','Tibialis posterior','Flexor hallucis longus'],ci:1,
+ expl:'Tibial nerve. Soleus is a primary plantar flexor with gastrocnemius, but it acts at the ankle only.'},
+
+{id:'le-tibialis-anterior',name:'Tibialis anterior',reg:['ankle'],layer:'Ankle',
+ action:'Dorsiflexion, inversion',
+ acts:[{l:'dorsiflexion',a:[['dorsiflex'],['dorsi','flex']]},{l:'inversion',a:[['inversion'],['invert']]}],
+ nerve:'Deep fibular (peroneal) nerve',roots:'',cord:'fibular',
+ nkeys:['deep fibular','deep peroneal','fibular','peroneal'],
+ mnem:'The main dorsiflexor. Lose it and the foot drops.',
+ vig:'A 51-year-old woman develops acute foot drop and numbness over the dorsum of the foot after leg trauma. She cannot dorsiflex the ankle. Which muscle is primarily responsible for the lost movement?',
+ ask:'muscle',opts:['Fibularis longus','Tibialis posterior','Tibialis anterior','Extensor digitorum longus'],ci:2,
+ expl:'Deep fibular nerve, anterior compartment of the leg. Tibialis anterior dorsiflexes and inverts, and its loss produces foot drop.'},
+
+{id:'le-extensor-hallucis-longus',name:'Extensor hallucis longus',reg:['ankle','foot'],layer:'Ankle and foot',
+ action:'Dorsiflexion, inversion, big toe extension',
+ acts:[{l:'dorsiflexion',a:[['dorsiflex'],['dorsi','flex']]},{l:'inversion',a:[['inversion'],['invert']]},{l:'big toe extension',a:[['hallucis'],['big','toe'],['great','toe']]}],
+ nerve:'Deep fibular (peroneal) nerve',roots:'',cord:'fibular',
+ nkeys:['deep fibular','deep peroneal','fibular','peroneal'],
+ mnem:'Hallucis means big toe, and this one extends it.',
+ vig:'A patient with an L5 radiculopathy has foot drop and cannot extend the big toe, with numbness in the web space between the first and second toes. Which muscle extends the big toe?',
+ ask:'muscle',opts:['Extensor digitorum longus','Extensor hallucis longus','Fibularis tertius','Tibialis anterior'],ci:1,
+ expl:'Deep fibular nerve, anterior compartment of the leg. Extensor hallucis longus extends the big toe and assists dorsiflexion and inversion.'},
+
+{id:'le-fibularis-brevis',name:'Fibularis brevis',reg:['ankle','foot'],layer:'Ankle and foot',
+ action:'Eversion, weak plantar flexion',
+ acts:[{l:'eversion',a:[['eversion'],['evert']]},{l:'plantar flexion',a:[['plantarflex'],['plantar','flex']]}],
+ nerve:'Superficial fibular nerve',roots:'',cord:'fibular',
+ nkeys:['superficial fibular','superficial peroneal','fibular','peroneal'],
+ mnem:'Shares compartment, nerve, and action with fibularis longus.',
+ vig:'A patient with lateral compartment syndrome has isolated loss of eversion. Which muscle works with fibularis longus to produce that movement?',
+ ask:'muscle',opts:['Fibularis tertius','Tibialis posterior','Fibularis brevis','Soleus'],ci:2,
+ expl:'Superficial fibular nerve, lateral compartment of the leg. Fibularis brevis everts the foot and weakly assists plantar flexion.'},
+
+{id:'le-fibularis-longus',name:'Fibularis longus',reg:['ankle','foot'],layer:'Ankle and foot',
+ action:'Eversion, weak plantar flexion',
+ acts:[{l:'eversion',a:[['eversion'],['evert']]},{l:'plantar flexion',a:[['plantarflex'],['plantar','flex']]}],
+ nerve:'Superficial fibular nerve',roots:'',cord:'fibular',
+ nkeys:['superficial fibular','superficial peroneal','fibular','peroneal'],
+ mnem:'The fibularis muscles evert. They do not dorsiflex.',
+ vig:'A 73-year-old develops numbness over the lower outer leg and the top of the foot, sparing the first web space, along with loss of eversion. Which muscle is affected?',
+ ask:'muscle',opts:['Tibialis anterior','Fibularis longus','Fibularis tertius','Extensor digitorum longus'],ci:1,
+ expl:'Superficial fibular nerve, lateral compartment of the leg. Fibularis longus everts the foot and weakly assists plantar flexion.'},
+
+{id:'le-fibularis-tertius',name:'Fibularis tertius',reg:['ankle','foot'],layer:'Ankle and foot',
+ action:'Dorsiflexion, eversion',
+ acts:[{l:'dorsiflexion',a:[['dorsiflex'],['dorsi','flex']]},{l:'eversion',a:[['eversion'],['evert']]}],
+ nerve:'Deep fibular (peroneal) nerve',roots:'',cord:'fibular',
+ nkeys:['deep fibular','deep peroneal','fibular','peroneal'],
+ mnem:'A fibularis muscle that sits with the anterior compartment on the deep fibular nerve.',
+ vig:'A patient with a deep fibular nerve lesion has foot drop with weak eversion. Which anterior compartment muscle dorsiflexes and everts the foot?',
+ ask:'muscle',opts:['Fibularis longus','Fibularis brevis','Fibularis tertius','Tibialis anterior'],ci:2,
+ expl:'Deep fibular nerve. Unlike fibularis longus and brevis, fibularis tertius runs with the anterior compartment and dorsiflexes as well as everts.'},
+
+{id:'le-tibialis-posterior',name:'Tibialis posterior',reg:['ankle','foot'],layer:'Ankle and foot',
+ action:'Plantar flexion, inversion',
+ acts:[{l:'plantar flexion',a:[['plantarflex'],['plantar','flex']]},{l:'inversion',a:[['inversion'],['invert']]}],
+ nerve:'Tibial nerve',roots:'',cord:'tibial',
+ nkeys:['tibial','sciatic'],
+ mnem:'Tibialis anterior inverts and dorsiflexes. Tibialis posterior inverts and plantar flexes.',
+ vig:'A patient with a tibial nerve lesion has weak plantar flexion and inversion with numbness over the sole. Which muscle inverts the foot from the posterior compartment?',
+ ask:'muscle',opts:['Tibialis anterior','Fibularis longus','Tibialis posterior','Flexor digitorum longus'],ci:2,
+ expl:'Tibial nerve, posterior compartment of the leg. Both tibialis muscles invert, but tibialis posterior plantar flexes while tibialis anterior dorsiflexes.'}
+  ]
+});
+
+</script>
+<script>
+MT.lesions([
+{id:'ue-l01',limb:'upper',nerve:'Upper trunk of the brachial plexus',mids:[],motor:['Involves the C5 and C6 fibers of suprascapular, axillary, musculocutaneous, radial, and upper and lower subscapular nerves, which leads to an adducted, extended, and medially rotated arm, an extended and pronated forearm, and a flexed hand at the wrist','Latissimus dorsi, pectoralis major, triceps brachii, pronator teres, pronator quadratus, and wrist flexors are still intact'],sensory:['Lateral arm','Lateral forearm','Skin of thumb'],cause:['Dramatic fall or birth-related injury that stretches the neck away from the affected upper limb','Trauma'],notes:[],syndrome:'Erb-Duchenne palsy ("waiter\'s tip")',sensexp:'C5 and C6 dermatomes'},
+{id:'ue-l02',limb:'upper',nerve:'C7 nerve root',mids:['triceps'],motor:['Weakened extension of the elbow, since triceps brachii is weakened'],sensory:['Third finger'],cause:['C6/C7 cervical disk herniation'],notes:[],syndrome:'',sensexp:'C7 dermatome'},
+{id:'ue-l03',limb:'upper',nerve:'Lower trunk of the brachial plexus',mids:['lumb12','lumb34','dorsint','palmint','apb','fpb','oppoll'],motor:['Involves the C8 and T1 fibers of the median and ulnar nerves','Digits 2 to 5 are clawed, a complete claw hand, since all four lumbricals are weakened','Unopposable ape thumb, since the thenar muscles are weakened','Cannot spread the fingers, since all interossei are weakened'],sensory:['Medial hand','Medial forearm'],cause:['Hyperabduction or traction of the upper extremity (for example, grasping the upper limb during a fall or birth-related traction)','Thoracic outlet syndrome (caused by a Pancoast tumor or a cervical rib)'],notes:[],syndrome:'Klumpke\'s palsy',sensexp:'C8 and T1 dermatomes'},
+{id:'ue-l04',limb:'upper',nerve:'Median nerve, distal',mids:['apb','fpb','oppoll'],motor:['Thenar muscles are weakened'],sensory:[],cause:['Laceration of the recurrent branch of the median nerve'],notes:[],syndrome:'Unopposable (ape) thumb',sensexp:''},
+{id:'ue-l05',limb:'upper',nerve:'Median nerve, distal',mids:[],motor:[],sensory:['Lateral 3 and 1/2 digits'],cause:['Mild carpal tunnel syndrome (possibly from lunate dislocation)'],notes:[],syndrome:'',sensexp:'Innervated by palmar digital branches of median nerve, which branch after the carpal tunnel'},
+{id:'ue-l06',limb:'upper',nerve:'Median nerve, distal',mids:['lumb12','apb','fpb','oppoll'],motor:['The 2LOAF muscles are weakened, so there may be slight clawing of digits 2 and 3. It stays slight because the interossei are intact'],sensory:['Lateral 3 and 1/2 digits'],cause:['Severe carpal tunnel syndrome (possibly from lunate dislocation)'],notes:[],syndrome:'Unopposable (ape) thumb',sensexp:'Innervated by palmar digital branches of median nerve, which branch after the carpal tunnel'},
+{id:'ue-l07',limb:'upper',nerve:'Median nerve, proximal',mids:[],motor:[],sensory:['Lateral 3 and 1/2 digits','Lateral palm'],cause:['Pronator teres syndrome'],notes:[],syndrome:'',sensexp:'Lateral palm is innervated by the palmar cutaneous branch of median nerve, which branches in the forearm (before the carpal tunnel)'},
+{id:'ue-l08',limb:'upper',nerve:'Median nerve, proximal',mids:['pronteres','pronquad','fdp23','fpl','lumb12','apb','fpb','oppoll'],motor:['Cannot flex digits 2 and 3, and cannot extend them at the IP joints','Cannot flex or oppose the thumb, since the 2LOAF muscles and flexor pollicis longus are weakened','Loss of pronation of the forearm','Can still flex digits 4 and 5 when making a fist, because the medial half of flexor digitorum profundus runs on the ulnar nerve'],sensory:['Lateral 3 and 1/2 digits','Lateral palm'],cause:['Supracondylar humeral fracture'],notes:[],syndrome:'"Active" hand of benediction (median claw hand)',sensexp:'Lateral palm is innervated by the palmar cutaneous branch of median nerve, which branches in the forearm (before the carpal tunnel)'},
+{id:'ue-l09',limb:'upper',nerve:'Anterior interosseous nerve',mids:['fdp23','fpl'],motor:['Cannot make the okay sign, because of weakened flexion at the digit 2 DIP joint (lateral half of flexor digitorum profundus) and weakened flexion at the thumb IP joint (flexor pollicis longus)'],sensory:[],cause:['Lesion of the nerve or compression in the deep forearm'],notes:[],syndrome:'"Ain\'t okay" sign',sensexp:''},
+{id:'ue-l10',limb:'upper',nerve:'Ulnar nerve, distal',mids:[],motor:[],sensory:['Medial 1 and 1/2 digits'],cause:['Mild compression in Guyon\'s canal, or a lesion resulting from fracture of the hook of the hamate'],notes:[],syndrome:'',sensexp:'Innervated by palmar digital branches of ulnar nerve, which branch after Guyon\'s canal'},
+{id:'ue-l11',limb:'upper',nerve:'Ulnar nerve, distal',mids:['lumb34','dorsint','palmint','addpoll','abdmin','flexmin','oppmin'],motor:['Lumbricals to digits 4 and 5 are weakened and all interossei are weakened, so digits 4 and 5 sit flexed at rest, because flexor digitorum superficialis and profundus are intact','There may be atrophy of the first dorsal interosseous muscle','Adductor pollicis is weakened','The hypothenar eminence is weakened, sometimes with visible atrophy','Weakness of finger abduction and adduction'],sensory:['Medial 1 and 1/2 digits'],cause:['Severe compression in Guyon\'s canal, or a lesion resulting from fracture of the hook of the hamate'],notes:[],syndrome:'"Resting" hand of benediction (ulnar claw hand)',sensexp:'Innervated by palmar digital branches of ulnar nerve, which branch after Guyon\'s canal'},
+{id:'ue-l12',limb:'upper',nerve:'Ulnar nerve, proximal',mids:[],motor:[],sensory:['Medial 1 and 1/2 digits','Medial palm'],cause:['Cubital tunnel syndrome'],notes:[],syndrome:'',sensexp:'Medial palm is innervated by the palmar branch of the ulnar nerve, which branches in the forearm (before Guyon\'s canal)'},
+{id:'ue-l13',limb:'upper',nerve:'Ulnar nerve, proximal',mids:['lumb34','dorsint','palmint','addpoll','abdmin','flexmin','oppmin','fcu','fdp45'],motor:['Lumbricals to digits 4 and 5 are weakened and all interossei are weakened, so digits 4 and 5 sit flexed at rest','Adductor pollicis is weakened and the hypothenar eminence is weakened, sometimes with visible atrophy','Additionally there is weakness of flexor carpi ulnaris and the medial half of flexor digitorum profundus, so the wrist deviates radially when it is flexed'],sensory:['Medial 1 and 1/2 digits','Medial palm'],cause:['Fracture of medial epicondyle of humerus'],notes:[],syndrome:'"Resting" hand of benediction (ulnar claw hand)',sensexp:'Medial palm is innervated by the palmar branch of the ulnar nerve, which branches in the forearm (before Guyon\'s canal)'},
+{id:'ue-l14',limb:'upper',nerve:'Radial nerve',mids:[],motor:[],sensory:['Dorsum of hand (lateral side), including skin covering snuffbox and first dorsal interosseous muscle','Skin of posterior forearm'],cause:['Compressed in the axilla by incorrect use of a crutch, or by draping the arm over a chair'],notes:[],syndrome:'Saturday Night Palsy',sensexp:'C6 and C7 dermatomes'},
+{id:'ue-l15',limb:'upper',nerve:'Radial nerve',mids:['ecrl','ecrb','edig','edm','ecu','apl','epb','epl','eind','supinator'],motor:['Weakened extensors of the wrist and the MP joints','Weakened thumb extension and abduction (extensor pollicis longus and brevis and abductor pollicis longus are in the deep layer of the posterior compartment)','Slight weakness of supination, which stays slight because biceps brachii is intact'],sensory:['Dorsum of hand (lateral side), including skin covering snuffbox and first dorsal interosseous muscle','Skin of posterior forearm'],cause:['Midshaft humeral fracture'],notes:[],syndrome:'Wrist drop',sensexp:'C6 and C7 dermatomes'},
+{id:'ue-l16',limb:'upper',nerve:'Deep branch of the radial nerve (posterior interosseous nerve)',mids:['ecrb','edig','edm','ecu','apl','epb','epl','eind','supinator'],motor:['Weakened extensors of the wrist and the MP joints','Weakened thumb extension and abduction (extensor pollicis longus and brevis and abductor pollicis longus are in the deep layer of the posterior compartment)','Slight weakness of supination, which stays slight because biceps brachii is intact'],sensory:[],cause:['Subluxation of the radius'],notes:[],syndrome:'Wrist drop',sensexp:''},
+{id:'ue-l17',limb:'upper',nerve:'Axillary nerve',mids:['deltoid','teresminor'],motor:['Weakened abduction beyond 15 degrees, since deltoid is weakened','Weakened lateral rotation, since teres minor is weakened, though infraspinatus is intact'],sensory:['Skin over deltoid muscle'],cause:['Lesioned by fracture of the surgical neck, or stretched by dislocation of the humerus'],notes:[],syndrome:'',sensexp:'C5 dermatome'},
+{id:'ue-l18',limb:'upper',nerve:'Long thoracic nerve',mids:['serratus'],motor:['Weakened serratus anterior, which attaches to the medial wall of the scapula and holds it against the thoracic cage'],sensory:[],cause:['Laceration of the long thoracic nerve'],notes:[],syndrome:'Winged scapula',sensexp:''},
+{id:'ue-l19',limb:'upper',nerve:'Suprascapular nerve',mids:['supra','infra'],motor:['Cannot initiate abduction, since supraspinatus is weakened','Weakened lateral rotation, since infraspinatus is weakened, though teres minor is intact'],sensory:[],cause:['Compressed or injured by repetitive motions, traction, or inflammation'],notes:[],syndrome:'',sensexp:''},
+{id:'le-l01',limb:'lower',nerve:'L5 nerve root',mids:['le-tibialis-anterior','le-extensor-hallucis-longus','le-extensor-digitorum-longus','le-fibularis-tertius'],motor:['Ankle: dorsiflexion, inversion (tibialis anterior)','Toe extension (extensor hallucis longus for the big toe, extensor digitorum longus for toes 2 to 5)'],sensory:['Dorsum of foot, lateral leg, web space between 1st and 2nd toes'],cause:['Compression or disc herniation'],notes:[],syndrome:'Foot drop',sensexp:''},
+{id:'le-l02',limb:'lower',nerve:'S1 nerve root',mids:['le-gastrocnemius','le-soleus','le-fibularis-longus','le-fibularis-brevis'],motor:['Ankle: plantar flexion (gastrocnemius and soleus), eversion (fibularis longus and brevis)'],sensory:['Lateral foot, posterior leg, lateral heel'],cause:['Compression, disc herniation'],notes:['Gastrocnemius and soleus are the primary plantar flexors'],syndrome:'Weak plantar flexion',sensexp:''},
+{id:'le-l03',limb:'lower',nerve:'Femoral nerve, near the inguinal ligament',mids:['le-rectus-femoris','le-vastus-lateralis','le-vastus-medialis','le-vastus-intermedius','le-psoas-major-minor','le-iliacus','le-pectineus','le-sartorius'],motor:['Hip: flexion (iliacus, psoas, sartorius), adduction (pectineus)','Knee: extension (quadriceps), flexion (sartorius)'],sensory:['Anterior thigh, medial leg'],cause:['Pelvic neoplasm, diabetes, psoas abscess'],notes:[],syndrome:'Weak knee extension',sensexp:''},
+{id:'le-l04',limb:'lower',nerve:'Obturator nerve',mids:['le-obturator-externus','le-adductor-longus','le-adductor-magnus','le-adductor-brevis','le-gracilis','le-pectineus'],motor:['Hip: adduction (adductor longus, adductor magnus adductor portion, adductor brevis, gracilis); lateral rotation (obturator externus)'],sensory:['Medial thigh'],cause:['Pelvic neoplasm, obturator hernia'],notes:[],syndrome:'Weak adduction',sensexp:''},
+{id:'le-l05',limb:'lower',nerve:'Superior gluteal nerve',mids:['le-gluteus-medius','le-gluteus-minimus','le-tensor-fasciae-latae'],motor:['Hip: abduction, medial rotation'],sensory:[],cause:['Misplaced gluteal injection, pelvic neoplasm'],notes:[],syndrome:'Trendelenburg gait, with pelvic drop on the side opposite the lesion',sensexp:''},
+{id:'le-l06',limb:'lower',nerve:'Inferior gluteal nerve',mids:['le-gluteus-maximus'],motor:['Hip: extension, lateral rotation'],sensory:[],cause:['Misplaced gluteal injection, pelvic neoplasm'],notes:[],syndrome:'Difficulty climbing stairs and rising from a seated position',sensexp:''},
+{id:'le-l07',limb:'lower',nerve:'Tibial nerve',mids:['le-semitendinosus','le-semimembranosus','le-biceps-femoris','le-gastrocnemius','le-soleus','le-flexor-digitorum-longus','le-flexor-hallucis-longus','le-tibialis-posterior'],motor:['Hip: extension (hamstrings)','Knee: flexion','Ankle: plantar flexion (gastrocnemius, soleus, tibialis posterior), inversion (tibialis posterior)','Toe flexion (flexor digitorum longus), big toe flexion (flexor hallucis longus)'],sensory:['Posterior leg, plantar foot'],cause:['Posterior dislocation of the knee joint','Tarsal tunnel syndrome'],notes:[],syndrome:'The patient cannot stand on tiptoes. There is weakness of thigh extension at the hip and of knee flexion',sensexp:''},
+{id:'le-l08',limb:'lower',nerve:'Common fibular nerve, deep branch',mids:['le-tibialis-anterior','le-extensor-digitorum-longus','le-extensor-hallucis-longus','le-fibularis-tertius'],motor:['Ankle: dorsiflexion and eversion (fibularis tertius), dorsiflexion and inversion (tibialis anterior)','Toe extension (extensor digitorum longus), big toe extension (extensor hallucis longus)'],sensory:['Dorsum of foot, web space between 1st and 2nd toes'],cause:['Anterior compartment syndrome can result in edema and muscle-tendon inflammation, especially of tibialis anterior, which reduces blood flow to the muscles'],notes:['This is the most common nerve injury of the lower limb','PED: the fibular nerve everts and dorsiflexes, so injury gives foot drop'],syndrome:'Foot drop, weak eversion',sensexp:''},
+{id:'le-l09',limb:'lower',nerve:'Common fibular nerve, superficial branch',mids:['le-fibularis-longus','le-fibularis-brevis'],motor:['Ankle: eversion'],sensory:['Lateral leg, dorsum of foot (except for 1st web space)'],cause:['Lateral compartment syndrome'],notes:[],syndrome:'Loss of eversion',sensexp:''},
+{id:'le-l10',limb:'lower',nerve:'Common fibular nerve, main trunk',mids:['le-tibialis-anterior','le-extensor-digitorum-longus','le-extensor-hallucis-longus','le-fibularis-tertius','le-fibularis-longus','le-fibularis-brevis'],motor:['Ankle: dorsiflexion, eversion','Toe extension'],sensory:['Lateral leg, dorsum of foot, including the area a flip flop strap covers'],cause:['Injury to the nerve in the gluteal region'],notes:['The lesion can produce piriformis syndrome when the nerve passes through piriformis rather than under it, following the L5 dermatome distribution'],syndrome:'Foot drop, loss of eversion and weakness in toe extension',sensexp:''}
+]);
+
+MT.register({
+  kind:'lesion',
+  id:'lesions',
+  title:'Lesions',
+  subtitle:'nerve injury patterns',
+  hero:'What breaks, and how you can tell.',
+  blurb:'Twenty-nine nerve injuries across both limbs. Each one lists the muscles that go weak, where sensation is lost, how the patient presents, and what typically causes it.',
+  regions:[{k:'all',n:'All'},{k:'upper',n:'Upper limb'},{k:'lower',n:'Lower limb'}],
+  cords:[
+    {k:'ulimb',color:'#2c5893',label:'Upper limb',list:'brachial plexus, median, ulnar, radial, axillary'},
+    {k:'llimb',color:'#1a6a60',label:'Lower limb',list:'roots, femoral, obturator, gluteal, tibial, fibular'}
+  ]
+});
+
+</script>
+<script>MT.start();</script>
+</body>
+</html>
