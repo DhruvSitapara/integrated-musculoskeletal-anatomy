@@ -179,6 +179,38 @@ body.group .frow2{max-width:none;padding:14px 54px 18px;color:#5f666c}
 }
 
 
+/* ---------- blood supply and dermatome additions ---------- */
+.rib.art{background:#9d3651} .rib.arch{background:#a86a0b} .rib.vein{background:#2c5893}
+.rib.nvl{background:#1a6a60} .rib.concept{background:#7a5c2e}
+.cdot.art{background:#9d3651} .cdot.arch{background:#a86a0b} .cdot.vein{background:#2c5893}
+.cdot.nvl{background:#1a6a60} .cdot.concept{background:#7a5c2e}
+.rib.cerv{background:#66499b} .rib.thor{background:#9d3651} .rib.lumb{background:#a86a0b}
+.rib.sacr{background:#1a6a60} .rib.clin{background:#2c5893}
+.cdot.cerv{background:#66499b} .cdot.thor{background:#9d3651} .cdot.lumb{background:#a86a0b}
+.cdot.sacr{background:#1a6a60} .cdot.clin{background:#2c5893}
+tr.bsrow{cursor:pointer}
+tr.bsrow:hover td{background:#eef0ea}
+tr.bsdet td{background:#f8f9f6;border-bottom:1px solid var(--rule2)}
+.keynote{border-left:3px solid var(--ink);background:var(--panel);padding:14px 18px;margin:0 0 28px;max-width:70ch}
+.keynote p:last-child{margin:0;font-family:var(--ser);font-size:15.5px;line-height:1.6;color:var(--ink)}
+.mapwrap{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:820px}
+.mapcol{background:var(--panel);border:1px solid var(--rule);border-radius:2px;padding:14px 16px}
+.maphint{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink3);margin:0 0 10px;text-transform:uppercase}
+.zone{border:1px solid var(--rule);border-left:4px solid var(--rule2);border-radius:2px;padding:8px 11px;margin-bottom:6px;background:#fbfcfa}
+.zone .zl{display:block;font-size:13.5px;color:var(--ink2)}
+.zone .zr{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--ink3);margin-top:3px}
+.zone.on{background:#fff;border-color:var(--rule2)}
+.zone.on .zl{color:var(--ink);font-weight:500}
+.zone.on .zr{color:var(--ink2)}
+.zone.on.cerv{border-left-color:#66499b} .zone.on.thor{border-left-color:#9d3651}
+.zone.on.lumb{border-left-color:#a86a0b} .zone.on.sacr{border-left-color:#1a6a60}
+.zone.on{border-left-color:var(--ink)}
+.mapnote{font-family:var(--ser);font-size:13.5px;color:var(--ink2);line-height:1.6;max-width:64ch;margin-top:20px;border-top:1px solid var(--rule);padding-top:14px}
+@media (max-width:640px){
+  .mapwrap{grid-template-columns:1fr}
+  tr.bsdet td{padding:10px 0}
+}
+
 /* ---------- module switcher ---------- */
 .modnav{display:flex;gap:4px;flex-wrap:wrap}
 .modnav button{background:none;border:1px solid var(--rule2);border-radius:999px;padding:5px 13px;font-size:13.5px;color:var(--ink2)}
@@ -253,9 +285,11 @@ MT.normalize=function(cfg){
   return cfg;
 };
 
-var MODS=[], LESIONS=[];
+var MODS=[], LESIONS=[], BLOOD=[], DERM=[], DZONES=[];
 MT.register=function(cfg){ if(cfg.muscles)MT.normalize(cfg); MODS.push(cfg); };
 MT.lesions=function(arr){ LESIONS=arr; };
+MT.blood=function(arr){ BLOOD=arr; };
+MT.dermatomes=function(arr,zones){ DERM=arr; DZONES=zones||[]; };
 MT.start=function(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
   else boot();
@@ -365,11 +399,13 @@ function boot(){
   function shaky(id){var p=P[id];return !!(p&&p.a>0&&p.s<2)}
 
   /* ============ STATE ============ */
-  var S={mod:0,mode:'home',reg:'all',idx:0,revealed:false,gi:0,greveal:false,li:0,lrev:false,sel:{},perm:{}};
+  var S={mod:0,mode:'home',reg:'all',idx:0,revealed:false,gi:0,greveal:false,li:0,lrev:false,sel:{},perm:{},mapRoot:null};
   var REGMEM={};
   var MODES={
     muscle:[['home','Home'],['table','Table'],['card','Flashcards'],['vig','Vignettes'],['nerve','Nerve first'],['group','Group']],
-    lesion:[['home','Home'],['lpick','Match muscles'],['lnerve','Name the nerve'],['lcard','Flashcards'],['browse','Browse'],['group','Group']]
+    lesion:[['home','Home'],['lpick','Match muscles'],['lnerve','Name the nerve'],['lcard','Flashcards'],['browse','Browse'],['group','Group']],
+    blood:[['home','Home'],['bstable','Browse'],['bscard','Flashcards'],['bsvig','Vignettes'],['bspath','Pathway'],['bsneuro','Neurovascular'],['group','Group']],
+    derm:[['home','Home'],['dmmap','Map'],['dmbrowse','Browse'],['dmcard','Flashcards'],['dmvig','Vignettes'],['dmroot','Root first'],['dmtrap','Root vs nerve'],['group','Group']]
   };
   var $=function(s,r){return (r||document).querySelector(s)};
   var main=$('#main');
@@ -424,14 +460,18 @@ function boot(){
   function chips(){
     var h='';
     REGS.forEach(function(r){
-      var n = DEF.kind==='lesion'
-        ? (r.k==='all'?LESIONS.length:LESIONS.filter(function(x){return x.limb===r.k}).length)
-        : MUS.filter(function(m){return matches(m,r)}).length;
+      var n, sv=S.reg;
+      if(DEF.kind==='lesion')      n = (r.k==='all'?LESIONS.length:LESIONS.filter(function(x){return x.limb===r.k}).length);
+      else if(DEF.kind==='blood')  { S.reg=r.k; n=bloodPool().length; S.reg=sv; }
+      else if(DEF.kind==='derm')   { S.reg=r.k; n=dermPool().length; S.reg=sv; }
+      else                         n = MUS.filter(function(m){return matches(m,r)}).length;
       h+='<button class="chip" data-r="'+r.k+'" aria-pressed="'+(S.reg===r.k)+'">'+r.n+'<span class="n">'+n+'</span></button>';
     });
     $('#chips').innerHTML=h;
-    $('#hcount').textContent = DEF.kind==='lesion'
-      ? lesionPool().length+' lesions'
+    $('#hcount').textContent =
+        DEF.kind==='lesion' ? lesionPool().length+' lesions'
+      : DEF.kind==='blood'  ? bloodPool().length+' vessels'
+      : DEF.kind==='derm'   ? dermPool().length+' entries'
       : pool().length+' muscles';
   }
 
@@ -444,7 +484,7 @@ function boot(){
   }
 
   function modeNav(){
-    var list=MODES[DEF.kind==='lesion'?'lesion':'muscle'],h='';
+    var list=MODES[DEF.kind]||MODES.muscle,h='';
     list.forEach(function(m){
       h+='<button data-m="'+m[0]+'" aria-current="'+(S.mode===m[0]?'true':'false')+'">'+m[1]+'</button>';
     });
@@ -455,7 +495,7 @@ function boot(){
     REGMEM[S.mod]=S.reg;
     S.mod=i; useMod(i);
     S.reg=REGMEM[i]||'all';
-    S.mode='home';S.idx=0;S.li=0;S.lrev=false;S.sel={};S.revealed=false;S.gi=0;S.greveal=false;
+    S.mode='home';S.idx=0;S.li=0;S.lrev=false;S.sel={};S.revealed=false;S.gi=0;S.greveal=false;S.mapRoot=null;
     document.body.classList.remove('group');
     modNav();modeNav();chips();render();window.scrollTo(0,0);
   }
@@ -469,6 +509,31 @@ function boot(){
 
   /* ============ RENDER ============ */
   function render(){
+    if(DEF.kind==='blood'){
+      var bp=seq(bloodPool());
+      if(!bp.length&&S.mode!=='home'){main.innerHTML='<p class="empty">Nothing in this filter.</p>';return}
+      if(S.mode==='home')return bloodHome(bloodPool());
+      if(S.mode==='bstable')return bloodTable(bloodPool());
+      if(S.mode==='bscard')return bloodCard(bp);
+      if(S.mode==='bsvig')return bloodVig(bp);
+      if(S.mode==='bspath')return bloodPath(bp);
+      if(S.mode==='bsneuro')return bloodNeuro(bp);
+      if(S.mode==='group')return bloodGroup(bp);
+      return bloodHome(bloodPool());
+    }
+    if(DEF.kind==='derm'){
+      var dp=seq(dermPool());
+      if(!dp.length&&S.mode!=='home'){main.innerHTML='<p class="empty">Nothing in this filter.</p>';return}
+      if(S.mode==='home')return dermHome(dermPool());
+      if(S.mode==='dmmap')return dermMap(dermPool());
+      if(S.mode==='dmbrowse')return dermBrowse(dermPool());
+      if(S.mode==='dmcard')return dermCard(dp);
+      if(S.mode==='dmvig')return dermVig(dp);
+      if(S.mode==='dmroot')return dermRoot(dp);
+      if(S.mode==='dmtrap')return dermTrap(dp);
+      if(S.mode==='group')return dermGroup(dp);
+      return dermHome(dermPool());
+    }
     if(DEF.kind==='lesion'){
       var lp=lesionPool();
       if(!lp.length&&S.mode!=='home'){main.innerHTML='<p class="empty">No lesions in this filter.</p>';return}
@@ -894,6 +959,507 @@ function boot(){
     $('#gn').onclick=function(){S.li=(S.li+1)%lp.length;S.lrev=false;lesionGroup(lp)};
   }
 
+
+  /* ============ BLOOD SUPPLY ============ */
+  function bloodPool(){
+    var f=S.reg;
+    if(f==='all')return BLOOD.slice();
+    if(f==='upper'||f==='lower')return BLOOD.filter(function(x){return x.limb===f});
+    if(f==='artery')return BLOOD.filter(function(x){return x.accent==='art'||x.accent==='arch'});
+    if(f==='vein')return BLOOD.filter(function(x){return x.accent==='vein'});
+    if(f==='nvl')return BLOOD.filter(function(x){return !!x.companion});
+    if(f==='concept')return BLOOD.filter(function(x){return x.accent==='concept'});
+    return BLOOD.slice();
+  }
+  function bsById(id){for(var i=0;i<BLOOD.length;i++)if(BLOOD[i].id===id)return BLOOD[i];return null}
+
+  function bsFacts(x,hideAnswerish){
+    var h='<div class="lfacts">';
+    h+=fact('Type',[x.vtype]);
+    if(x.region)h+=fact('Region',[x.region]);
+    if(!hideAnswerish){
+      if(x.parent)h+=fact('Parent or continuation',[x.parent]);
+      if(x.landmark)h+=fact('Course landmark',[x.landmark]);
+      if(x.branches)h+=fact('Branches taught',[x.branches]);
+      if(x.supply)h+=fact(x.accent==='vein'?'Drainage':'Supply',[x.supply]);
+      if(x.companion)h+=fact('Travels with',[x.companion]);
+      if(x.collateral)h+=fact('Collateral role',[x.collateral]);
+      if(x.clinical)h+=fact('High yield point',[x.clinical]);
+      if(x.integration)h+=fact('Related content already on this site',[x.integration]);
+    }
+    return h+'</div>';
+    function fact(l,a){return '<div class="lf"><div class="l">'+l+'</div><div class="v">'+
+      (a.length>1?'<ul>'+a.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':esc(a[0]))+'</div></div>'}
+  }
+
+  function bloodHome(p){
+    var done=p.filter(function(x){return mastered(x.id)}).length;
+    var att=0,cor=0;p.forEach(function(x){var q=P[x.id];if(q){att+=q.a;cor+=q.c}});
+    var up=p.filter(function(x){return x.limb==='upper'}).length;
+    var art=p.filter(function(x){return x.accent==='art'||x.accent==='arch'}).length;
+    var vn=p.filter(function(x){return x.accent==='vein'}).length;
+    var nv=p.filter(function(x){return !!x.companion}).length;
+    var h='<section class="hero"><h1>'+esc(DEF.hero)+'</h1><p>'+esc(DEF.blurb)+'</p></section>';
+    h+='<div class="modegrid">';
+    [['bstable','01','Browse','Every vessel as a reference row, with the full detail card one click away.'],
+     ['bscard','02','Flashcards','Parent vessel, course landmark, and companion nerve, one prompt at a time.'],
+     ['bsvig','03','Vignettes','Case style questions with the teaching point revealed after you answer.'],
+     ['bspath','04','Pathway','Follow the arterial sequence. Name what a vessel becomes, or where a branch came from.'],
+     ['bsneuro','05','Neurovascular','Only the vessels that travel with a nerve you have already studied.']]
+     .forEach(function(m){h+='<button class="modecard" data-go="'+m[0]+'"><span class="rib" style="background:var(--ink)"></span><span class="body"><span class="k">'+m[1]+'</span><span class="t" style="display:block">'+m[2]+'</span><span class="d" style="display:block">'+m[3]+'</span></span></button>'});
+    h+='</div>';
+    h+='<div class="stats">'+
+       '<div class="stat"><div class="l">Learned</div><div class="v">'+done+'<span style="font-size:16px;color:var(--ink3)">/'+p.length+'</span></div></div>'+
+       '<div class="stat"><div class="l">Upper / lower</div><div class="v">'+up+'<span style="font-size:16px;color:var(--ink3)">/'+(p.length-up)+'</span></div></div>'+
+       '<div class="stat"><div class="l">Arterial</div><div class="v">'+art+'</div></div>'+
+       '<div class="stat"><div class="l">Venous</div><div class="v">'+vn+'</div></div>'+
+       '<div class="stat"><div class="l">With a nerve</div><div class="v">'+nv+'</div></div>'+
+       '<div class="stat"><div class="l">Accuracy</div><div class="v">'+(att?Math.round(cor/att*100):0)+'%</div></div></div>';
+    h+='<div class="legend"><p class="eyebrow">Structure types in this set</p><ul>';
+    DEF.cords.forEach(function(c){
+      var n=p.filter(function(x){return x.accent===c.k}).length;
+      h+='<li><span class="cdot '+c.k+'"></span><span><b>'+esc(c.label)+'</b> <span class="mono" style="color:var(--ink3)">'+n+'</span><br>'+esc(c.list)+'</span></li>';
+    });
+    h+='</ul></div>';
+    main.innerHTML=h;
+  }
+
+  function bloodTable(p){
+    var h='<p class="eyebrow">Reference</p><h2>Blood supply</h2><p class="sub">Select a row to open the full card.</p>';
+    h+='<table class="tbl"><thead><tr><th style="width:30%">Vessel</th><th style="width:18%">Region</th><th style="width:20%">Type</th><th>Parent or continuation</th></tr></thead><tbody>';
+    var groups={},order=[];
+    p.forEach(function(x){var g=x.limb==='upper'?'Upper extremity':'Lower extremity';if(!groups[g]){groups[g]=[];order.push(g)}groups[g].push(x)});
+    order.forEach(function(g){
+      h+='<tr class="grp"><td colspan="4">'+g+'</td></tr>';
+      groups[g].forEach(function(x){
+        h+='<tr class="mrow bsrow" data-bs="'+x.id+'">'+
+          '<td><div class="mname"><span class="rib '+x.accent+'"></span><span>'+esc(x.vessel)+(mastered(x.id)?' <span class="mono" style="font-size:10px;color:var(--ok)">\u2713</span>':'')+'</span></div></td>'+
+          '<td>'+esc(x.region)+'</td><td>'+esc(x.vtype)+'</td><td>'+esc(x.parent||'Not specified in the course material')+'</td></tr>'+
+          '<tr class="bsdet" data-det="'+x.id+'" style="display:none"><td colspan="4">'+bsFacts(x)+'</td></tr>';
+      });
+    });
+    h+='</tbody></table>';
+    main.innerHTML=h;
+    Array.prototype.forEach.call(document.querySelectorAll('.bsrow'),function(b){
+      b.onclick=function(){
+        var d=main.querySelector('tr[data-det="'+b.dataset.bs+'"]');
+        if(d)d.style.display = d.style.display==='none' ? '' : 'none';
+      };
+    });
+  }
+
+  function bsPrompts(x){
+    var out=[];
+    if(x.parent)out.push(['What does this vessel arise from or continue as?',x.parent]);
+    if(x.landmark)out.push(['What is the course landmark?',x.landmark]);
+    if(x.supply)out.push([x.accent==='vein'?'What does it drain?':'What does it supply?',x.supply]);
+    if(x.companion)out.push(['What does it travel with?',x.companion]);
+    if(x.branches)out.push(['What branches or contributions were taught?',x.branches]);
+    return out;
+  }
+
+  function bloodCard(p){
+    var x=p[S.idx%p.length], pr=bsPrompts(x);
+    var h='<div class="stage"><div class="prog"><div style="width:'+Math.round((S.idx+1)/p.length*100)+'%"></div></div>';
+    h+='<div class="card fcard"><span class="rib '+x.accent+'" style="border-radius:0"></span><div class="body">';
+    h+='<p class="eyebrow">'+(S.idx+1)+' / '+p.length+' \u00b7 '+esc(x.limb)+' \u00b7 '+esc(x.vtype)+(mastered(x.id)?' \u00b7 learned':'')+'</p>';
+    h+='<h3>'+esc(x.vessel)+'</h3>';
+    if(!pr.length)h+='<p class="hidden-v">No quizzable detail was recorded for this entry.</p>';
+    pr.forEach(function(q){
+      h+='<div class="field"><div class="l">'+esc(q[0])+'</div><div class="v'+(S.revealed?'':' hidden-v')+'">'+(S.revealed?esc(q[1]):'hidden')+'</div></div>';
+    });
+    if(S.revealed&&x.clinical)h+='<div class="mnem">'+esc(x.clinical)+'</div>';
+    h+='</div></div>';
+    h+='<div class="navrow">';
+    if(!S.revealed)h+='<button class="btn solid" id="rev">Reveal</button>';
+    else h+='<button class="btn" id="no">Missed it</button><button class="btn solid" id="yes">Got it</button>';
+    h+='<button class="btn sm" id="prev" style="margin-left:auto">\u2190</button><button class="btn sm" id="next">\u2192</button></div>';
+    h+='<div class="navrow" style="margin-top:10px">'+shufBtn()+'</div>';
+    h+='<p style="font-size:12.5px;color:var(--ink3);margin-top:14px">Space reveals \u00b7 arrows move</p></div>';
+    main.innerHTML=h;wireShuf(p);
+    if($('#rev'))$('#rev').onclick=function(){S.revealed=true;bloodCard(p)};
+    if($('#yes'))$('#yes').onclick=function(){record(x.id,true);bsAdv(p,1)};
+    if($('#no'))$('#no').onclick=function(){record(x.id,false);bsAdv(p,1)};
+    $('#prev').onclick=function(){bsAdv(p,-1)};
+    $('#next').onclick=function(){bsAdv(p,1)};
+  }
+  function bsAdv(p,d){S.idx=(S.idx+d+p.length)%p.length;S.revealed=false;S.sel={};render()}
+
+  function pickOpts(correct,poolTexts,seed){
+    var others=[],seen={};
+    seen[correct]=1;
+    poolTexts.forEach(function(t){if(t&&!seen[t]){seen[t]=1;others.push(t)}});
+    others.sort(function(a,b){return hsh(a+seed)-hsh(b+seed)});
+    var opts=[correct].concat(others.slice(0,3));
+    opts.sort(function(a,b){return hsh(a+seed*2)-hsh(b+seed*2)});
+    return opts;
+  }
+
+  function bloodVig(p){
+    var list=p.filter(function(x){return x.q&&x.ans});
+    if(!list.length){main.innerHTML='<p class="empty">No vignettes in this filter.</p>';return}
+    var x=list[S.idx%list.length];
+    var opts=pickOpts(x.ans, BLOOD.filter(function(y){return y.limb===x.limb}).map(function(y){return y.ans}), hsh(x.id));
+    var h='<div class="prog" style="max-width:700px"><div style="width:'+Math.round((S.idx+1)/list.length*100)+'%"></div></div>';
+    h+='<p class="eyebrow">Vignette '+(S.idx+1)+' of '+list.length+'</p>';
+    if(x.vig)h+='<p class="vig">'+esc(x.vig)+'</p>';
+    h+='<p class="lq">'+esc(x.q)+'</p><div class="opts">';
+    opts.forEach(function(o,i){h+='<button class="opt" data-i="'+i+'"><span class="kx">'+String.fromCharCode(65+i)+'</span>'+esc(o)+'</button>'});
+    h+='</div><div class="navrow" style="margin-top:14px">'+shufBtn()+'</div><div id="after"></div>';
+    main.innerHTML=h;wireShuf(list);
+    Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){
+      b.onclick=function(){
+        var good=opts[+b.dataset.i]===x.ans;
+        Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(z){
+          z.disabled=true;
+          if(opts[+z.dataset.i]===x.ans)z.className='opt ok';
+          else if(z===b)z.className='opt no';
+        });
+        record(x.id,good);
+        var e='<div class="expl"><b>'+esc(x.ans)+'</b>';
+        if(x.clinical)e+='. '+esc(x.clinical);
+        if(x.landmark)e+='<br>Course landmark: '+esc(x.landmark);
+        if(x.integration)e+='<br>Related content already on this site: '+esc(x.integration);
+        e+='</div>';
+        $('#after').innerHTML=e+'<div class="navrow" style="margin-top:16px"><button class="btn solid" id="bnx">Next vignette</button></div>';
+        $('#bnx').onclick=function(){S.idx=(S.idx+1)%list.length;render()};
+      };
+    });
+  }
+
+  function bloodPath(p){
+    var list=p.filter(function(x){return x.parent||x.branches});
+    if(!list.length){main.innerHTML='<p class="empty">No pathway data in this filter.</p>';return}
+    var x=list[S.idx%list.length];
+    var useParent = x.parent && (!x.branches || (S.idx%2===0));
+    var prompt = useParent ? 'Where does this vessel come from, or what does it become?' : 'Which branches or contributions were taught for this vessel?';
+    var answer = useParent ? x.parent : x.branches;
+    var h='<div class="prog" style="max-width:700px"><div style="width:'+Math.round((S.idx+1)/list.length*100)+'%"></div></div>';
+    h+='<p class="eyebrow">Pathway '+(S.idx+1)+' of '+list.length+'</p>';
+    h+='<h2><span class="cdot '+x.accent+'"></span> '+esc(x.vessel)+'</h2>';
+    h+='<p class="sub">'+esc(x.vtype)+' \u00b7 '+esc(x.region)+'</p>';
+    h+='<p class="lq">'+prompt+'</p>';
+    if(!S.revealed){
+      h+='<div class="navrow"><button class="btn solid" id="prev2">Reveal</button><button class="btn sm" id="pprev">\u2190</button><button class="btn sm" id="pnext">\u2192</button></div>';
+    }else{
+      h+='<div class="expl">'+esc(answer)+(x.landmark?'<br>Course landmark: '+esc(x.landmark):'')+'</div>';
+      h+='<div class="navrow" style="margin-top:16px"><button class="btn" id="pno">Missed it</button><button class="btn solid" id="pyes">Got it</button><button class="btn sm" id="pprev" style="margin-left:auto">\u2190</button><button class="btn sm" id="pnext">\u2192</button></div>';
+    }
+    h+='<div class="navrow" style="margin-top:10px">'+shufBtn()+'</div>';
+    h+='<p style="font-size:12.5px;color:var(--ink3);margin-top:14px">Space reveals \u00b7 arrows move</p>';
+    main.innerHTML=h;wireShuf(list);
+    if($('#prev2'))$('#prev2').onclick=function(){S.revealed=true;bloodPath(p)};
+    if($('#pyes'))$('#pyes').onclick=function(){record(x.id,true);bsAdv(list,1)};
+    if($('#pno'))$('#pno').onclick=function(){record(x.id,false);bsAdv(list,1)};
+    $('#pprev').onclick=function(){bsAdv(list,-1)};
+    $('#pnext').onclick=function(){bsAdv(list,1)};
+  }
+
+  function bloodNeuro(p){
+    var list=p.filter(function(x){return !!x.companion});
+    if(!list.length){main.innerHTML='<p class="empty">No neurovascular pairings in this filter.</p>';return}
+    var x=list[S.idx%list.length];
+    var opts=pickOpts(x.vessel, list.map(function(y){return y.vessel}), hsh(x.id+'n'));
+    var h='<div class="prog" style="max-width:700px"><div style="width:'+Math.round((S.idx+1)/list.length*100)+'%"></div></div>';
+    h+='<p class="eyebrow">Neurovascular '+(S.idx+1)+' of '+list.length+'</p>';
+    h+='<p class="vig">'+esc(x.companion)+'</p>';
+    if(x.landmark)h+='<p class="lsyn">Course landmark: '+esc(x.landmark)+'</p>';
+    h+='<p class="lq">Which vessel is described?</p><div class="opts">';
+    opts.forEach(function(o,i){h+='<button class="opt" data-i="'+i+'"><span class="kx">'+String.fromCharCode(65+i)+'</span>'+esc(o)+'</button>'});
+    h+='</div><div class="navrow" style="margin-top:14px">'+shufBtn()+'</div><div id="after"></div>';
+    main.innerHTML=h;wireShuf(list);
+    Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){
+      b.onclick=function(){
+        var good=opts[+b.dataset.i]===x.vessel;
+        Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(z){
+          z.disabled=true;
+          if(opts[+z.dataset.i]===x.vessel)z.className='opt ok';
+          else if(z===b)z.className='opt no';
+        });
+        record(x.id,good);
+        var e='<div class="expl"><b>'+esc(x.vessel)+'</b>'+(x.region?', '+esc(x.region):'')+'.';
+        if(x.integration)e+='<br>Related content already on this site: '+esc(x.integration);
+        e+='</div>';
+        $('#after').innerHTML=e+'<div class="navrow" style="margin-top:16px"><button class="btn solid" id="bnx">Next</button></div>';
+        $('#bnx').onclick=function(){S.idx=(S.idx+1)%list.length;render()};
+      };
+    });
+  }
+
+  function bloodGroup(p){
+    var x=p[S.idx%p.length];
+    var col=({art:'#c96b82',arch:'#c9931f',vein:'#5b8fd0',nvl:'#3f9d90',concept:'#b08a4e'})[x.accent]||'#e6e8e4';
+    var h='<div class="gstage"><div class="gtop"><span>'+(S.idx+1)+' / '+p.length+'</span><span>'+esc(x.limb)+' \u00b7 '+esc(x.vtype)+'</span><span style="margin-left:auto">Blood supply</span></div>';
+    h+='<div class="gmid"><p class="gq">'+esc(x.clinical||x.landmark||x.region)+'</p>';
+    if(S.revealed){
+      h+='<div class="ga" style="border-color:'+col+'"><div class="m">'+esc(x.vessel)+'</div>';
+      if(x.parent)h+='<div class="n">'+esc(x.parent)+'</div>';
+      if(x.companion)h+='<div class="x">Travels with: '+esc(x.companion)+'</div>';
+      else if(x.integration)h+='<div class="x">'+esc(x.integration)+'</div>';
+      h+='</div>';
+    }else h+='<p class="gwait">Answers on the count of three</p>';
+    h+='</div><div class="gbot"><button class="gbtn" id="gp">\u2190</button><button class="gbtn" id="gr">'+(S.revealed?'Hide':'Reveal')+'</button><button class="gbtn" id="gn">\u2192</button><span style="margin-left:14px">Space reveals, arrows move, Esc exits</span></div></div>';
+    main.innerHTML=h;
+    $('#gr').onclick=function(){S.revealed=!S.revealed;bloodGroup(p)};
+    $('#gp').onclick=function(){S.idx=(S.idx-1+p.length)%p.length;S.revealed=false;bloodGroup(p)};
+    $('#gn').onclick=function(){S.idx=(S.idx+1)%p.length;S.revealed=false;bloodGroup(p)};
+  }
+
+  /* ============ DERMATOMES ============ */
+  function dermPool(){
+    var f=S.reg;
+    if(f==='all')return DERM.slice();
+    if(f==='upper'||f==='lower')return DERM.filter(function(x){return x.limb===f||x.limb==='both'});
+    if(f==='concept')return DERM.filter(function(x){return x.dtype==='Core concept'||x.dtype==='Development / pattern'});
+    if(f==='clinical')return DERM.filter(function(x){return x.dtype==='Clinical integration'});
+    if(f==='roots')return DERM.filter(function(x){return x.dtype==='Dermatome'});
+    return DERM.slice();
+  }
+  function dmById(id){for(var i=0;i<DERM.length;i++)if(DERM[i].id===id)return DERM[i];return null}
+  function zoneLabel(k){for(var i=0;i<DZONES.length;i++)if(DZONES[i].k===k)return DZONES[i].label;return k}
+  function rootsForZone(k){
+    return DERM.filter(function(x){return x.zones&&x.zones.indexOf(k)>=0}).map(function(x){return x.root});
+  }
+
+  function dmFacts(x,opts){
+    opts=opts||{};
+    var h='<div class="lfacts">';
+    if(x.dist)h+=f('Distribution taught',x.dist);
+    if(x.landmark)h+=f('High yield landmark',x.landmark);
+    if(x.pattern&&!opts.brief)h+=f('Course mechanism',x.pattern);
+    if(x.disc)h+=f('Disc and root correlation',x.disc);
+    if(x.lesionLinks&&!opts.brief)h+=f('Related lesions already on this site',x.lesionLinks);
+    if(x.existingSensory&&!opts.brief)h+=f('How it sits beside the lesion module',x.existingSensory);
+    if(x.trap)h+=f('Peripheral nerve contrast',x.trap);
+    if(x.integration&&!opts.brief)h+=f('Related muscle and nerve content',x.integration);
+    if(x.note&&!opts.brief)h+=f('Scope of this entry',x.note);
+    return h+'</div>';
+    function f(l,v){return '<div class="lf"><div class="l">'+l+'</div><div class="v">'+esc(v)+'</div></div>'}
+  }
+
+  function dermHome(p){
+    var done=p.filter(function(x){return mastered(x.id)}).length;
+    var att=0,cor=0;p.forEach(function(x){var q=P[x.id];if(q){att+=q.a;cor+=q.c}});
+    var roots=p.filter(function(x){return x.dtype==='Dermatome'}).length;
+    var up=p.filter(function(x){return x.limb==='upper'}).length;
+    var lo=p.filter(function(x){return x.limb==='lower'}).length;
+    var h='<section class="hero"><h1>'+esc(DEF.hero)+'</h1><p>'+esc(DEF.blurb)+'</p></section>';
+    h+='<div class="keynote"><p class="eyebrow">Hold on to this</p><p>A dermatome is a spinal root sensory distribution. A peripheral nerve territory is the distribution of a named nerve. They are related, but they are not interchangeable.</p></div>';
+    h+='<div class="modegrid">';
+    [['dmmap','01','Map','A schematic of the regions each root covers. Built only from the wording in your course material.'],
+     ['dmbrowse','02','Browse','Every root and concept as a reference card, including the scope note.'],
+     ['dmcard','03','Flashcards','Root to distribution, distribution to root, and the disc correlations.'],
+     ['dmvig','04','Vignettes','Case style questions with the full picture revealed afterward.'],
+     ['dmroot','05','Root first','Given a root, pick the landmark that goes with it.'],
+     ['dmtrap','06','Root vs nerve','The distinction that costs the most marks. Root pattern or named nerve territory?']]
+     .forEach(function(m){h+='<button class="modecard" data-go="'+m[0]+'"><span class="rib" style="background:var(--ink)"></span><span class="body"><span class="k">'+m[1]+'</span><span class="t" style="display:block">'+m[2]+'</span><span class="d" style="display:block">'+m[3]+'</span></span></button>'});
+    h+='</div>';
+    h+='<div class="stats">'+
+       '<div class="stat"><div class="l">Learned</div><div class="v">'+done+'<span style="font-size:16px;color:var(--ink3)">/'+p.length+'</span></div></div>'+
+       '<div class="stat"><div class="l">Roots</div><div class="v">'+roots+'</div></div>'+
+       '<div class="stat"><div class="l">Upper / lower</div><div class="v">'+up+'<span style="font-size:16px;color:var(--ink3)">/'+lo+'</span></div></div>'+
+       '<div class="stat"><div class="l">Accuracy</div><div class="v">'+(att?Math.round(cor/att*100):0)+'%</div></div></div>';
+    h+='<div class="legend"><p class="eyebrow">Entry types</p><ul>';
+    DEF.cords.forEach(function(c){
+      var n=p.filter(function(x){return x.accent===c.k}).length;
+      if(!n)return;
+      h+='<li><span class="cdot '+c.k+'"></span><span><b>'+esc(c.label)+'</b> <span class="mono" style="color:var(--ink3)">'+n+'</span><br>'+esc(c.list)+'</span></li>';
+    });
+    h+='</ul></div>';
+    main.innerHTML=h;
+  }
+
+  /* Schematic map. Every region label and every root to region assignment
+     comes from the wording of the course entries. No boundaries are drawn,
+     because published maps disagree with each other. */
+  function dermMap(p){
+    var roots=DERM.filter(function(x){return x.dtype==='Dermatome'});
+    var sel=S.mapRoot||null;
+    var h='<p class="eyebrow">Schematic</p><h2>Where each root is felt</h2>';
+    h+='<p class="sub">Select a root to light up the regions it covers. Regions are named, not outlined, because dermatome maps vary between people and between published charts.</p>';
+    h+='<div class="picks" style="margin-bottom:18px">';
+    roots.forEach(function(x){
+      h+='<button class="pick" data-root="'+x.root+'" aria-pressed="'+(sel===x.root)+'">'+esc(x.root)+'</button>';
+    });
+    h+='<button class="pick" data-root="" aria-pressed="'+(!sel)+'">Show all</button></div>';
+    h+='<div class="mapwrap">';
+    ['upper','lower'].forEach(function(limb){
+      h+='<div class="mapcol"><p class="eyebrow">'+(limb==='upper'?'Upper limb':'Lower limb')+'</p><p class="maphint">Proximal at the top</p>';
+      DZONES.filter(function(z){return z.limb===limb}).forEach(function(z){
+        var rs=rootsForZone(z.k);
+        var on = sel ? rs.indexOf(sel)>=0 : rs.length>0;
+        var acc='';
+        if(sel&&on){var r=roots.filter(function(x){return x.root===sel})[0];acc=r?r.accent:''}
+        h+='<div class="zone'+(on?' on':'')+(acc?' '+acc:'')+'" data-zone="'+z.k+'">'+
+           '<span class="zl">'+esc(z.label)+'</span>'+
+           '<span class="zr">'+(rs.length?rs.map(esc).join(' \u00b7 '):'not named')+'</span></div>';
+      });
+      h+='</div>';
+    });
+    h+='</div>';
+    if(sel){
+      var r=roots.filter(function(x){return x.root===sel})[0];
+      if(r){
+        h+='<div class="card lcard" style="margin-top:20px"><span class="rib '+r.accent+'"></span><div class="body">'+
+           '<h3>'+esc(r.root)+'</h3>'+dmFacts(r,{brief:true})+'</div></div>';
+      }
+    }
+    h+='<p class="mapnote">This schematic lists the regions named in your course entries and nothing else. It is a memory aid for which root goes with which landmark, not a clinical boundary map.</p>';
+    main.innerHTML=h;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-root]'),function(b){
+      b.onclick=function(){S.mapRoot=b.dataset.root||null;dermMap(p)};
+    });
+  }
+
+  function dermBrowse(p){
+    var h='<p class="eyebrow">Reference</p><h2>Dermatomes</h2><p class="sub">Roots, concepts, and the disc correlations together.</p>';
+    p.forEach(function(x){
+      h+='<div class="card lcard browse"><span class="rib '+x.accent+'"></span><div class="body">';
+      h+='<h3>'+esc(x.root)+'</h3><p class="lsyn">'+esc(x.dtype)+'</p>';
+      h+=dmFacts(x)+'</div></div>';
+    });
+    main.innerHTML=h;
+  }
+
+  function dmPrompts(x){
+    var out=[];
+    if(x.dist)out.push(['What is the distribution?',x.dist]);
+    if(x.landmark)out.push(['What is the high yield landmark?',x.landmark]);
+    if(x.disc)out.push(['What is the disc and root correlation?',x.disc]);
+    if(x.trap)out.push(['What is the peripheral nerve contrast?',x.trap]);
+    return out;
+  }
+
+  function dermCard(p){
+    var x=p[S.idx%p.length], pr=dmPrompts(x);
+    var h='<div class="stage"><div class="prog"><div style="width:'+Math.round((S.idx+1)/p.length*100)+'%"></div></div>';
+    h+='<div class="card fcard"><span class="rib '+x.accent+'" style="border-radius:0"></span><div class="body">';
+    h+='<p class="eyebrow">'+(S.idx+1)+' / '+p.length+' \u00b7 '+esc(x.dtype)+(mastered(x.id)?' \u00b7 learned':'')+'</p>';
+    h+='<h3>'+esc(x.root)+'</h3>';
+    pr.forEach(function(q){
+      h+='<div class="field"><div class="l">'+esc(q[0])+'</div><div class="v'+(S.revealed?'':' hidden-v')+'">'+(S.revealed?esc(q[1]):'hidden')+'</div></div>';
+    });
+    if(S.revealed&&x.note)h+='<div class="mnem">'+esc(x.note)+'</div>';
+    h+='</div></div>';
+    h+='<div class="navrow">';
+    if(!S.revealed)h+='<button class="btn solid" id="rev">Reveal</button>';
+    else h+='<button class="btn" id="no">Missed it</button><button class="btn solid" id="yes">Got it</button>';
+    h+='<button class="btn sm" id="prev" style="margin-left:auto">\u2190</button><button class="btn sm" id="next">\u2192</button></div>';
+    h+='<div class="navrow" style="margin-top:10px">'+shufBtn()+'</div>';
+    h+='<p style="font-size:12.5px;color:var(--ink3);margin-top:14px">Space reveals \u00b7 arrows move</p></div>';
+    main.innerHTML=h;wireShuf(p);
+    if($('#rev'))$('#rev').onclick=function(){S.revealed=true;dermCard(p)};
+    if($('#yes'))$('#yes').onclick=function(){record(x.id,true);bsAdv(p,1)};
+    if($('#no'))$('#no').onclick=function(){record(x.id,false);bsAdv(p,1)};
+    $('#prev').onclick=function(){bsAdv(p,-1)};
+    $('#next').onclick=function(){bsAdv(p,1)};
+  }
+
+  function dermVig(p){
+    var list=p.filter(function(x){return x.q&&x.ans});
+    if(!list.length){main.innerHTML='<p class="empty">No vignettes in this filter.</p>';return}
+    var x=list[S.idx%list.length];
+    var h='<div class="prog" style="max-width:700px"><div style="width:'+Math.round((S.idx+1)/list.length*100)+'%"></div></div>';
+    h+='<p class="eyebrow">Vignette '+(S.idx+1)+' of '+list.length+'</p>';
+    if(x.vig)h+='<p class="vig">'+esc(x.vig)+'</p>';
+    h+='<p class="lq">'+esc(x.q)+'</p>';
+    if(!S.revealed){
+      h+='<div class="navrow"><button class="btn solid" id="dvr">Reveal answer</button><button class="btn sm" id="dvp">\u2190</button><button class="btn sm" id="dvn">\u2192</button></div>';
+    }else{
+      h+='<div class="expl"><b>'+esc(x.ans)+'</b></div>'+dmFacts(x);
+      h+='<div class="navrow" style="margin-top:16px"><button class="btn" id="dno">Missed it</button><button class="btn solid" id="dyes">Got it</button><button class="btn sm" id="dvp" style="margin-left:auto">\u2190</button><button class="btn sm" id="dvn">\u2192</button></div>';
+    }
+    h+='<div class="navrow" style="margin-top:10px">'+shufBtn()+'</div>';
+    main.innerHTML=h;wireShuf(list);
+    if($('#dvr'))$('#dvr').onclick=function(){S.revealed=true;dermVig(p)};
+    if($('#dyes'))$('#dyes').onclick=function(){record(x.id,true);bsAdv(list,1)};
+    if($('#dno'))$('#dno').onclick=function(){record(x.id,false);bsAdv(list,1)};
+    $('#dvp').onclick=function(){bsAdv(list,-1)};
+    $('#dvn').onclick=function(){bsAdv(list,1)};
+  }
+
+  function dermRoot(p){
+    var list=p.filter(function(x){return x.dtype==='Dermatome'&&x.landmark});
+    if(!list.length){main.innerHTML='<p class="empty">No root entries in this filter.</p>';return}
+    var x=list[S.idx%list.length];
+    var opts=pickOpts(x.landmark, DERM.filter(function(y){return y.dtype==='Dermatome'&&y.landmark}).map(function(y){return y.landmark}), hsh(x.id+'r'));
+    var h='<div class="prog" style="max-width:700px"><div style="width:'+Math.round((S.idx+1)/list.length*100)+'%"></div></div>';
+    h+='<p class="eyebrow">Root '+(S.idx+1)+' of '+list.length+'</p>';
+    h+='<h2><span class="cdot '+x.accent+'"></span> '+esc(x.root)+'</h2>';
+    h+='<p class="lq">Which landmark goes with this root?</p><div class="opts">';
+    opts.forEach(function(o,i){h+='<button class="opt" data-i="'+i+'"><span class="kx">'+String.fromCharCode(65+i)+'</span>'+esc(o)+'</button>'});
+    h+='</div><div class="navrow" style="margin-top:14px">'+shufBtn()+'</div><div id="after"></div>';
+    main.innerHTML=h;wireShuf(list);
+    Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){
+      b.onclick=function(){
+        var good=opts[+b.dataset.i]===x.landmark;
+        Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(z){
+          z.disabled=true;
+          if(opts[+z.dataset.i]===x.landmark)z.className='opt ok';
+          else if(z===b)z.className='opt no';
+        });
+        record(x.id,good);
+        $('#after').innerHTML='<div class="expl"><b>'+esc(x.root)+'</b>. '+esc(x.dist||x.landmark)+'</div>'+
+          '<div class="navrow" style="margin-top:16px"><button class="btn solid" id="rnx">Next root</button></div>';
+        $('#rnx').onclick=function(){S.idx=(S.idx+1)%list.length;render()};
+      };
+    });
+  }
+
+  function dermTrap(p){
+    var list=p.filter(function(x){return x.trap});
+    if(!list.length){main.innerHTML='<p class="empty">No contrast entries in this filter.</p>';return}
+    var x=list[S.idx%list.length];
+    var h='<div class="prog" style="max-width:700px"><div style="width:'+Math.round((S.idx+1)/list.length*100)+'%"></div></div>';
+    h+='<p class="eyebrow">Root versus nerve '+(S.idx+1)+' of '+list.length+'</p>';
+    h+='<h2><span class="cdot '+x.accent+'"></span> '+esc(x.root)+'</h2>';
+    if(x.dist)h+='<p class="vig">'+esc(x.dist)+'</p>';
+    h+='<p class="lq">Is this being presented as a spinal root dermatome, or as a named peripheral nerve territory?</p>';
+    var isRoot = x.dtype==='Dermatome'||x.dtype==='Clinical integration';
+    h+='<div class="opts">'+
+       '<button class="opt" data-a="root"><span class="kx">A</span>Spinal root dermatome</button>'+
+       '<button class="opt" data-a="nerve"><span class="kx">B</span>Named peripheral nerve territory</button></div>';
+    h+='<div class="navrow" style="margin-top:14px">'+shufBtn()+'</div><div id="after"></div>';
+    main.innerHTML=h;wireShuf(list);
+    Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){
+      b.onclick=function(){
+        var good=(b.dataset.a==='root')===isRoot;
+        Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(z){
+          z.disabled=true;
+          var right=(z.dataset.a==='root')===isRoot;
+          if(right)z.className='opt ok';
+          else if(z===b)z.className='opt no';
+        });
+        record(x.id,good);
+        var e='<div class="expl"><b>'+(isRoot?'Spinal root dermatome.':'Concept entry, not a single root.')+'</b> '+esc(x.trap);
+        if(x.lesionLinks)e+='<br>Related lesions already on this site: '+esc(x.lesionLinks);
+        if(x.existingSensory)e+='<br>'+esc(x.existingSensory);
+        e+='</div>';
+        $('#after').innerHTML=e+'<div class="navrow" style="margin-top:16px"><button class="btn solid" id="tnx">Next</button></div>';
+        $('#tnx').onclick=function(){S.idx=(S.idx+1)%list.length;render()};
+      };
+    });
+  }
+
+  function dermGroup(p){
+    var x=p[S.idx%p.length];
+    var col=({cerv:'#8f74c4',thor:'#c96b82',lumb:'#c9931f',sacr:'#3f9d90',clin:'#5b8fd0',concept:'#b08a4e'})[x.accent]||'#e6e8e4';
+    var clue=x.landmark||x.dist||x.root;
+    var h='<div class="gstage"><div class="gtop"><span>'+(S.idx+1)+' / '+p.length+'</span><span>'+esc(x.dtype)+'</span><span style="margin-left:auto">Dermatomes</span></div>';
+    h+='<div class="gmid"><p class="gq">'+esc(clue)+'</p>';
+    if(S.revealed){
+      h+='<div class="ga" style="border-color:'+col+'"><div class="m">'+esc(x.root)+'</div>';
+      if(x.dist)h+='<div class="n">'+esc(x.dist)+'</div>';
+      if(x.trap)h+='<div class="x">'+esc(x.trap)+'</div>';
+      h+='</div>';
+    }else h+='<p class="gwait">Answers on the count of three</p>';
+    h+='</div><div class="gbot"><button class="gbtn" id="gp">\u2190</button><button class="gbtn" id="gr">'+(S.revealed?'Hide':'Reveal')+'</button><button class="gbtn" id="gn">\u2192</button><span style="margin-left:14px">Space reveals, arrows move, Esc exits</span></div></div>';
+    main.innerHTML=h;
+    $('#gr').onclick=function(){S.revealed=!S.revealed;dermGroup(p)};
+    $('#gp').onclick=function(){S.idx=(S.idx-1+p.length)%p.length;S.revealed=false;dermGroup(p)};
+    $('#gn').onclick=function(){S.idx=(S.idx+1)%p.length;S.revealed=false;dermGroup(p)};
+  }
+
   /* ============ EVENTS ============ */
   document.addEventListener('click',function(e){
     var t=e.target.closest?e.target.closest('[data-m],[data-r],[data-go],[data-mod]'):null;
@@ -909,6 +1475,15 @@ function boot(){
   };
   document.addEventListener('keydown',function(e){
     if(/INPUT|TEXTAREA/.test((e.target.tagName||'')))return;
+    if((DEF.kind==='blood'||DEF.kind==='derm')&&S.mode!=='home'&&S.mode!=='bstable'&&S.mode!=='dmbrowse'&&S.mode!=='dmmap'){
+      var np=seq(DEF.kind==='blood'?bloodPool():dermPool());
+      if(!np.length)return;
+      if(e.key==='ArrowRight'){e.preventDefault();S.idx=(S.idx+1)%np.length;S.revealed=false;S.sel={};render()}
+      else if(e.key==='ArrowLeft'){e.preventDefault();S.idx=(S.idx-1+np.length)%np.length;S.revealed=false;S.sel={};render()}
+      else if(e.key===' '){e.preventDefault();S.revealed=!S.revealed;render()}
+      else if(e.key==='Escape'&&S.mode==='group'){setMode('home')}
+      return;
+    }
     if(DEF.kind==='lesion'&&S.mode!=='home'&&S.mode!=='browse'){
       var lq=seq(S.mode==='lpick'?lesionPool().filter(function(x){return x.mids.length}):lesionPool());
       if(!lq.length)return;
@@ -1886,7 +2461,17 @@ MT.register({
  mnem:'Tibialis anterior inverts and dorsiflexes. Tibialis posterior inverts and plantar flexes.',
  vig:'A patient with a tibial nerve lesion has weak plantar flexion and inversion with numbness over the sole. Which muscle inverts the foot from the posterior compartment?',
  ask:'muscle',opts:['Tibialis anterior','Fibularis longus','Tibialis posterior','Flexor digitorum longus'],ci:2,
- expl:'Tibial nerve, posterior compartment of the leg. Both tibialis muscles invert, but tibialis posterior plantar flexes while tibialis anterior dorsiflexes.'}
+ expl:'Tibial nerve, posterior compartment of the leg. Both tibialis muscles invert, but tibialis posterior plantar flexes while tibialis anterior dorsiflexes.'},
+
+{id:'le-plantaris',name:'Plantaris',reg:['knee','ankle'],layer:'Knee and ankle',
+ action:'Flexion (knee), plantar flexion',
+ acts:[{l:'knee flexion',a:[['knee','flexion']]},{l:'plantar flexion',a:[['plantarflex'],['plantar','flex']]}],
+ nerve:'Tibial nerve',roots:'S1, S2',cord:'tibial',
+ nkeys:['tibial','sciatic'],
+ mnem:'A small muscle with a long thin tendon that weakly assists gastrocnemius.',
+ vig:'A patient has a long, thin tendon in the posterior leg that runs between gastrocnemius and soleus and blends with the calcaneal tendon. Which muscle weakly assists both knee flexion and plantar flexion?',
+ ask:'muscle',opts:['Soleus','Plantaris','Popliteus','Tibialis posterior'],ci:1,
+ expl:'Tibial nerve. Plantaris crosses the knee and the ankle and contributes weakly to both movements, working alongside gastrocnemius.'}
   ]
 });
 
@@ -1905,7 +2490,7 @@ MT.lesions([
 {id:'ue-l10',limb:'upper',nerve:'Ulnar nerve, distal',mids:[],motor:[],sensory:['Medial 1 and 1/2 digits'],cause:['Mild compression in Guyon\'s canal, or a lesion resulting from fracture of the hook of the hamate'],notes:[],syndrome:'',sensexp:'Innervated by palmar digital branches of ulnar nerve, which branch after Guyon\'s canal'},
 {id:'ue-l11',limb:'upper',nerve:'Ulnar nerve, distal',mids:['lumb34','dorsint','palmint','addpoll','abdmin','flexmin','oppmin'],motor:['Lumbricals to digits 4 and 5 are weakened and all interossei are weakened, so digits 4 and 5 sit flexed at rest, because flexor digitorum superficialis and profundus are intact','There may be atrophy of the first dorsal interosseous muscle','Adductor pollicis is weakened','The hypothenar eminence is weakened, sometimes with visible atrophy','Weakness of finger abduction and adduction'],sensory:['Medial 1 and 1/2 digits'],cause:['Severe compression in Guyon\'s canal, or a lesion resulting from fracture of the hook of the hamate'],notes:[],syndrome:'"Resting" hand of benediction (ulnar claw hand)',sensexp:'Innervated by palmar digital branches of ulnar nerve, which branch after Guyon\'s canal'},
 {id:'ue-l12',limb:'upper',nerve:'Ulnar nerve, proximal',mids:[],motor:[],sensory:['Medial 1 and 1/2 digits','Medial palm'],cause:['Cubital tunnel syndrome'],notes:[],syndrome:'',sensexp:'Medial palm is innervated by the palmar branch of the ulnar nerve, which branches in the forearm (before Guyon\'s canal)'},
-{id:'ue-l13',limb:'upper',nerve:'Ulnar nerve, proximal',mids:['lumb34','dorsint','palmint','addpoll','abdmin','flexmin','oppmin','fcu','fdp45'],motor:['Lumbricals to digits 4 and 5 are weakened and all interossei are weakened, so digits 4 and 5 sit flexed at rest','Adductor pollicis is weakened and the hypothenar eminence is weakened, sometimes with visible atrophy','Additionally there is weakness of flexor carpi ulnaris and the medial half of flexor digitorum profundus, so the wrist deviates radially when it is flexed'],sensory:['Medial 1 and 1/2 digits','Medial palm'],cause:['Fracture of medial epicondyle of humerus'],notes:[],syndrome:'"Resting" hand of benediction (ulnar claw hand)',sensexp:'Medial palm is innervated by the palmar branch of the ulnar nerve, which branches in the forearm (before Guyon\'s canal)'},
+{id:'ue-l13',limb:'upper',nerve:'Ulnar nerve, proximal',mids:['lumb34','dorsint','palmint','addpoll','abdmin','flexmin','oppmin','fcu','fdp45'],motor:['Lumbricals to digits 4 and 5 are weakened and all interossei are weakened, so digits 4 and 5 sit flexed at rest','Adductor pollicis is weakened and the hypothenar eminence is weakened, sometimes with visible atrophy','Additionally there is weakness of flexor carpi ulnaris and the medial half of flexor digitorum profundus, so the wrist deviates radially when it is flexed'],sensory:['Medial 1 and 1/2 digits','Medial palm'],cause:['Fracture of medial epicondyle of humerus'],notes:[],syndrome:'',sensexp:'Medial palm is innervated by the palmar branch of the ulnar nerve, which branches in the forearm (before Guyon\'s canal)'},
 {id:'ue-l14',limb:'upper',nerve:'Radial nerve',mids:[],motor:[],sensory:['Dorsum of hand (lateral side), including skin covering snuffbox and first dorsal interosseous muscle','Skin of posterior forearm'],cause:['Compressed in the axilla by incorrect use of a crutch, or by draping the arm over a chair'],notes:[],syndrome:'Saturday Night Palsy',sensexp:'C6 and C7 dermatomes'},
 {id:'ue-l15',limb:'upper',nerve:'Radial nerve',mids:['ecrl','ecrb','edig','edm','ecu','apl','epb','epl','eind','supinator'],motor:['Weakened extensors of the wrist and the MP joints','Weakened thumb extension and abduction (extensor pollicis longus and brevis and abductor pollicis longus are in the deep layer of the posterior compartment)','Slight weakness of supination, which stays slight because biceps brachii is intact'],sensory:['Dorsum of hand (lateral side), including skin covering snuffbox and first dorsal interosseous muscle','Skin of posterior forearm'],cause:['Midshaft humeral fracture'],notes:[],syndrome:'Wrist drop',sensexp:'C6 and C7 dermatomes'},
 {id:'ue-l16',limb:'upper',nerve:'Deep branch of the radial nerve (posterior interosseous nerve)',mids:['ecrb','edig','edm','ecu','apl','epb','epl','eind','supinator'],motor:['Weakened extensors of the wrist and the MP joints','Weakened thumb extension and abduction (extensor pollicis longus and brevis and abductor pollicis longus are in the deep layer of the posterior compartment)','Slight weakness of supination, which stays slight because biceps brachii is intact'],sensory:[],cause:['Subluxation of the radius'],notes:[],syndrome:'Wrist drop',sensexp:''},
@@ -1935,6 +2520,135 @@ MT.register({
   cords:[
     {k:'ulimb',color:'#2c5893',label:'Upper limb',list:'brachial plexus, median, ulnar, radial, axillary'},
     {k:'llimb',color:'#1a6a60',label:'Lower limb',list:'roots, femoral, obturator, gluteal, tibial, fibular'}
+  ]
+});
+
+</script>
+<script>
+
+MT.blood([
+{id:'bs-u01',limb:'upper',vtype:'Artery',region:'Root of upper limb',vessel:'Subclavian artery',accent:'art',parent:'Continues as axillary artery',landmark:'Becomes the axillary artery at the lateral margin of rib 1.',branches:'No additional branch list used here.',supply:'Proximal arterial inflow to the upper limb.',integration:'Provides the proximal vascular pathway for the Upper Extremity module.',clinical:'Key transition landmark: lateral margin of rib 1.',vig:'During dissection, a vessel is followed laterally across the first rib and is renamed once it reaches the lateral margin of rib 1.',q:'What is the vessel called distal to the lateral margin of rib 1?',ans:'Axillary artery'},
+{id:'bs-u02',limb:'upper',vtype:'Artery',region:'Axilla',vessel:'Axillary artery',accent:'art',parent:'Continuation of subclavian; continues as brachial artery',landmark:'Divided into three parts by pectoralis minor; becomes brachial artery at the inferior margin of teres major.',branches:'Part 1: superior thoracic. Part 2: thoraco-acromial and lateral thoracic. Part 3: subscapular, anterior circumflex humeral, posterior circumflex humeral.',supply:'Major arterial supply through the axilla.',companion:'Brachial plexus cords are arranged around the axillary artery in the existing Upper Extremity module.',collateral:'Feeds branches participating in shoulder/scapular circulation.',integration:'Cross-links pectoralis minor, teres major, brachial plexus, and shoulder-region content.',clinical:'Pectoralis minor is what organizes the three parts and the branch pattern.',vig:'A student sees pectoralis minor crossing an artery in the axilla. The artery is divided into three named parts around this muscle.',q:'Which artery is being divided into three parts?',ans:'Axillary artery'},
+{id:'bs-u03',limb:'upper',vtype:'Artery branch',region:'Axilla / superior thorax',vessel:'Superior thoracic artery',accent:'art',parent:'Branch of first part of axillary artery',landmark:'Taught as the branch of the first part of the axillary artery.',branches:'Superior thoracic artery is the single branch listed for axillary part 1.',supply:'A specific muscle territory was not separately assigned.',integration:'Use with pectoral/axillary anatomy; do not add an unprovided muscle territory.',clinical:'Organizational clue: part 1 has one named branch.',vig:'An exam stem asks for the branch associated with the first part of the axillary artery.',q:'Which branch should you choose?',ans:'Superior thoracic artery'},
+{id:'bs-u04',limb:'upper',vtype:'Artery branch',region:'Axilla / pectoral region',vessel:'Thoraco-acromial artery',accent:'art',parent:'Branch of second part of axillary artery',landmark:'Taught as a branch of the second part of the axillary artery.',branches:'Listed with lateral thoracic artery as the two branches of part 2.',supply:'A specific muscle territory was not separately assigned.',integration:'Integrates with the pectoral girdle and shoulder region without adding branch subdivisions that were not taught.',clinical:'High-yield organizational clue: part 2 has thoraco-acromial + lateral thoracic.',vig:'A vessel is identified as one of the two branches arising from the second part of the axillary artery.',q:'Name the branch paired with the lateral thoracic artery in the branch pattern.',ans:'Thoraco-acromial artery'},
+{id:'bs-u05',limb:'upper',vtype:'Artery branch',region:'Axilla / lateral thoracic wall',vessel:'Lateral thoracic artery',accent:'art',parent:'Branch of second part of axillary artery',landmark:'Runs adjacent to serratus anterior.',branches:'Listed with thoraco-acromial artery as a branch of axillary part 2.',supply:'Identified as the blood supply to serratus anterior.',companion:'Serratus anterior is innervated by the long thoracic nerve, so the artery and the nerve sit close together in this region.',integration:'Serratus Anterior; UE-L18 Long thoracic nerve / winged scapula.',clinical:'Connect the vascular fact to the existing serratus/long-thoracic module rather than learning it in isolation.',vig:'During axillary surgery, the long thoracic nerve is vulnerable along the superficial surface of serratus anterior. A nearby vessel supplies the muscle.',q:'Which artery supplies serratus anterior?',ans:'Lateral thoracic artery'},
+{id:'bs-u06',limb:'upper',vtype:'Artery branch',region:'Posterior axilla / scapular region',vessel:'Subscapular artery',accent:'art',parent:'Branch of third part of axillary artery',landmark:'Taught as one of the three branches of axillary part 3.',branches:'Gives rise to the circumflex scapular branch in the scapular anastomosis pathway.',supply:'A specific muscle territory was not separately assigned.',collateral:'Links axillary circulation to circumflex scapular participation in scapular collateral flow.',integration:'Cross-link shoulder/scapular content and scapular anastomosis.',clinical:'Part 3 branch; important because its circumflex scapular branch enters the scapular collateral network.',vig:'A branch of the third part of the axillary artery contributes indirectly to the scapular anastomosis through its circumflex scapular branch.',q:'Which third-part branch is the parent vessel?',ans:'Subscapular artery'},
+{id:'bs-u07',limb:'upper',vtype:'Artery branch',region:'Shoulder',vessel:'Anterior circumflex humeral artery',accent:'art',parent:'Branch of third part of axillary artery',landmark:'Taught as one of the three branches of axillary part 3.',branches:'Listed with subscapular and posterior circumflex humeral arteries.',supply:'Shoulder and humeral region. No separate muscle territory was specified.',integration:'Shoulder module; contrast with posterior circumflex humeral artery, which has an explicit axillary-nerve relationship.',clinical:'Do not transfer the quadrangular-space relationship from the posterior circumflex humeral artery to this vessel.',vig:'A question asks which circumflex humeral branch is listed in axillary part 3 but is not the vessel specifically shown traveling with the axillary nerve in the quadrangular space.',q:'Which vessel fits?',ans:'Anterior circumflex humeral artery'},
+{id:'bs-u08',limb:'upper',vtype:'Artery branch',region:'Shoulder / quadrangular space',vessel:'Posterior circumflex humeral artery',accent:'art',parent:'Branch of third part of axillary artery',landmark:'Passes through the quadrangular space.',branches:'Listed as a third-part axillary branch.',supply:'Provides blood supply to the same region/muscles highlighted with the axillary nerve, including deltoid and teres minor.',companion:'Travels with the axillary nerve through the quadrangular space.',integration:'Deltoid; Teres Minor; UE-L17 Axillary nerve lesion.',clinical:'Posterior humeral-head dislocation can impinge both the axillary nerve and posterior circumflex humeral artery.',vig:'After a shoulder dislocation, a patient has axillary-nerve findings and concern for injury to the artery traveling with that nerve through the quadrangular space.',q:'Which artery is at risk?',ans:'Posterior circumflex humeral artery'},
+{id:'bs-u09',limb:'upper',vtype:'Artery',region:'Scapular / rotator cuff',vessel:'Suprascapular artery',accent:'art',landmark:'Travels superior to the transverse suprascapular ligament; unlike the suprascapular nerve, it avoids passing through the notch beneath the ligament.',branches:'One of the named vessels in the scapular anastomosis.',supply:'Supplies supraspinatus and infraspinatus.',companion:'Paired conceptually with the suprascapular nerve: artery above the ligament, nerve below it.',collateral:'Participates in scapular anastomosis/collateral circulation.',integration:'Supraspinatus; Infraspinatus; UE-L19 Suprascapular nerve lesion; SITS group.',clinical:'High-yield spatial distinction: artery over, nerve under the transverse suprascapular ligament.',vig:'At the suprascapular notch, the nerve dives under the transverse suprascapular ligament while the supplying artery passes above it.',q:'Which artery is being described?',ans:'Suprascapular artery'},
+{id:'bs-u10',limb:'upper',vtype:'Artery',region:'Scapular region',vessel:'Dorsal scapular artery',accent:'art',landmark:'Named as one component of the scapular anastomosis.',branches:'Scapular-anastomosis branch list: suprascapular, dorsal scapular, circumflex scapular.',supply:'Scapular region. No separate individual muscle territory was specified.',companion:'Do not assume it is the same structure as the dorsal scapular nerve; one is a vessel, one is a nerve.',collateral:'Participates in scapular collateral circulation.',integration:'Rhomboid major, rhomboid minor, and levator scapulae are on the dorsal scapular nerve in the Upper extremity module. This entry is the vessel, and the two stay distinct.',clinical:'You are expected to recognise the three named vessels in the scapular anastomosis.',q:'Which named scapular-anastomosis vessel shares the words \'dorsal scapular\' with an existing nerve but is an artery?',ans:'Dorsal scapular artery'},
+{id:'bs-u11',limb:'upper',vtype:'Artery branch',region:'Scapular region',vessel:'Circumflex scapular artery',accent:'art',parent:'Branch associated with the subscapular pathway.',landmark:'Named as one component of the scapular anastomosis.',branches:'Scapular-anastomosis branch list: suprascapular, dorsal scapular, circumflex scapular.',supply:'Scapular region. No separate individual muscle territory was specified.',collateral:'Participates in scapular collateral circulation.',integration:'Cross-links Subscapular artery and scapular/shoulder content.',clinical:'Recognize it as the \'circumflex scapular\' member of the collateral network, not a circumflex humeral artery.',vig:'A student confuses the circumflex scapular artery with the circumflex humeral arteries. The question asks for the vessel in the scapular anastomosis.',q:'Which circumflex vessel is correct?',ans:'Circumflex scapular artery'},
+{id:'bs-u12',limb:'upper',vtype:'Anastomosis / concept',region:'Scapular region',vessel:'Scapular anastomosis',accent:'concept',parent:'Network of named scapular arteries',landmark:'Provides an alternative/collateral route around the scapular region.',branches:'Suprascapular artery; dorsal scapular artery; circumflex scapular artery.',supply:'Collateral circulation to the arm is the stated teaching purpose.',collateral:'The main idea here is collateral circulation.',integration:'Scapular muscles/shoulder lesions; helps integrate vascular pathways with existing shoulder anatomy.',clinical:'You are expected to list these branches and recall how they provide collateral circulation to the arm.',vig:'A proximal arterial blockage occurs near the shoulder, but a named arterial network can provide collateral flow around the scapula.',q:'What network is being tested?',ans:'Scapular anastomosis'},
+{id:'bs-u13',limb:'upper',vtype:'Artery',region:'Arm',vessel:'Brachial artery',accent:'art',parent:'Continuation of axillary artery; divides into radial and ulnar arteries.',landmark:'Begins when the axillary artery crosses the inferior margin of teres major.',branches:'Major branch highlighted: profunda brachii; terminates by dividing into radial and ulnar arteries.',supply:'Main arterial pathway of the arm.',companion:'Profunda brachii branch later accompanies radial nerve in the radial groove.',integration:'Teres Major transition landmark; radial-nerve lesion content in UE-L14/UE-L15.',clinical:'Key sequence: subclavian -> axillary -> brachial -> radial + ulnar.',vig:'A vessel is traced from the axilla past the inferior margin of teres major, then later divides into radial and ulnar arteries.',q:'What is the vessel between those landmarks?',ans:'Brachial artery'},
+{id:'bs-u14',limb:'upper',vtype:'Artery branch',region:'Posterior arm / radial groove',vessel:'Profunda brachii artery',accent:'art',parent:'Largest branch of the brachial artery',landmark:'Passes through the triangular interval and then travels in the radial groove.',branches:'Largest branch of the brachial artery.',supply:'Posterior arm region.',companion:'Travels with the radial nerve in the radial groove.',integration:'Radial nerve; Triceps Brachii; UE-L14/UE-L15 radial lesions.',clinical:'Integrate the classic midshaft/radial-groove nerve relationship with its vascular companion.',vig:'A midshaft humeral region question asks for the artery that accompanies the radial nerve in the radial groove.',q:'Which artery is it?',ans:'Profunda brachii artery'},
+{id:'bs-u15',limb:'upper',vtype:'Artery',region:'Anterior forearm / hand',vessel:'Ulnar artery',accent:'art',parent:'Terminal branch of brachial artery',landmark:'Runs down the anteromedial forearm, enters the hand, and contributes to the palmar arterial arches. It sits with the ulnar nerve in Guyon\'s canal.',branches:'Gives common interosseous artery; contributes to superficial/deep palmar arches as taught.',supply:'Forearm/hand arterial supply pathway.',companion:'The ulnar nerve accompanies it through Guyon\'s canal.',collateral:'Contributes to palmar arterial arches.',integration:'Ulnar nerve hand lesions UE-L10/UE-L11; Guyon\'s canal; intrinsic hand muscles.',clinical:'Guyon\'s canal is a neurovascular integration point in the existing lesion module.',vig:'A patient fractures the hook of the hamate. The Lesions module covers the ulnar nerve at this site, and an artery travels with that nerve through Guyon\'s canal.',q:'Which artery accompanies the ulnar nerve there?',ans:'Ulnar artery'},
+{id:'bs-u16',limb:'upper',vtype:'Artery branch',region:'Forearm',vessel:'Common interosseous artery',accent:'art',parent:'Branch of ulnar artery',landmark:'Taught as a branch of the ulnar artery that gives anterior and posterior interosseous arteries.',branches:'Anterior interosseous artery; posterior interosseous artery.',supply:'Deep forearm arterial pathway. No separate muscle list was assigned.',companion:'Its named branches travel with same-name interosseous nerves.',integration:'AIN/PIN content in existing Upper Extremity and lesion modules.',clinical:'Use it as the parent link connecting the ulnar artery to the anterior/posterior interosseous neurovascular pairs.',vig:'The ulnar artery gives off a branch that soon divides into anterior and posterior interosseous arteries.',q:'What is that parent branch?',ans:'Common interosseous artery'},
+{id:'bs-u17',limb:'upper',vtype:'Artery branch',region:'Anterior deep forearm',vessel:'Anterior interosseous artery',accent:'art',parent:'Branch of common interosseous artery',landmark:'Travels in the anterior interosseous pathway of the deep forearm.',branches:'Derived from common interosseous artery.',supply:'Deep anterior forearm pathway, with the paired same name nerve relationship emphasised.',companion:'Travels with the anterior interosseous nerve.',integration:'Anterior interosseous nerve; FDP digits 2-3; FPL; pronator quadratus; UE-L09.',clinical:'Integrate blood supply with the existing \'Ain\'t okay\' motor-only nerve lesion.',vig:'A deep-forearm dissection shows an artery traveling with the motor-only nerve implicated in loss of the OK sign.',q:'Which artery accompanies that nerve?',ans:'Anterior interosseous artery'},
+{id:'bs-u18',limb:'upper',vtype:'Artery branch',region:'Posterior forearm',vessel:'Posterior interosseous artery',accent:'art',parent:'Branch of common interosseous artery',landmark:'Travels in the posterior interosseous pathway.',branches:'Derived from common interosseous artery.',supply:'Posterior and deep forearm pathway. No separate muscle territory was assigned.',companion:'Travels with the posterior interosseous nerve.',integration:'Posterior interosseous nerve / deep radial branch; UE-L16; posterior forearm extensors.',clinical:'Keep artery and nerve distinct while using their same-name companionship as the memory link.',vig:'A posterior-forearm question asks for the artery accompanying the posterior interosseous nerve.',q:'Which artery is it?',ans:'Posterior interosseous artery'},
+{id:'bs-u19',limb:'upper',vtype:'Artery',region:'Anterolateral forearm / wrist / hand',vessel:'Radial artery',accent:'art',parent:'Terminal branch of brachial artery',landmark:'Runs down the anterolateral forearm, is found in the anatomic snuffbox, and contributes to the palmar arterial arches.',branches:'Contributes with the ulnar artery to the superficial and deep palmar arches as taught.',supply:'Forearm/hand arterial supply pathway.',companion:'Runs with the superficial radial nerve in the forearm.',collateral:'Contributes to palmar arterial arches.',integration:'Radial nerve sensory/lesion content; anatomic snuffbox; thumb-side hand anatomy.',clinical:'The anatomic snuffbox is the explicit landmark for the radial artery.',vig:'A pulse-bearing artery is identified in the anatomic snuffbox while reviewing the thumb-side wrist.',q:'Which artery is it?',ans:'Radial artery'},
+{id:'bs-u20',limb:'upper',vtype:'Arterial arch',region:'Palm',vessel:'Superficial palmar arch',accent:'arch',parent:'Contribution from radial and ulnar arterial pathways as taught',landmark:'Located in the palm, with contributions described from the radial and ulnar pathways.',branches:'Radial and ulnar arterial contributions.',supply:'Palmar arterial supply; detailed digital-branch territories were not added beyond the provided material.',collateral:'Arterial arch/anastomotic connection in the hand.',integration:'Existing Hand module; median/ulnar nerve lesions; do not confuse arterial supply with cutaneous nerve territories.',clinical:'The hand receives overlapping arterial inflow through palmar arches; this should be kept separate from median/ulnar sensory maps.',vig:'A student is asked for one of the two palmar arterial arches formed by radial and ulnar contributions.',q:'Which is the more superficial of the two arches?',ans:'Superficial palmar arch'},
+{id:'bs-u21',limb:'upper',vtype:'Arterial arch',region:'Palm',vessel:'Deep palmar arch',accent:'arch',parent:'Contribution from radial and ulnar arterial pathways as taught',landmark:'Named with the superficial palmar arch as the two palmar arterial arches.',branches:'Radial and ulnar arterial contributions.',supply:'Deep palmar arterial pathway; no unprovided digital territory added.',collateral:'Arterial arch/anastomotic connection in the hand.',integration:'Existing Hand module; integrate with intrinsic hand anatomy without replacing nerve-based innervation maps.',clinical:'Learn it as the deeper of the two named palmar arches.',vig:'A hand-vascular question asks for the deeper of the two named palmar arches.',q:'What is it called?',ans:'Deep palmar arch'},
+{id:'bs-u22',limb:'upper',vtype:'Neurovascular landmark',region:'Hand / Guyon\'s canal',vessel:'Ulnar artery + ulnar nerve in Guyon\'s canal',accent:'nvl',parent:'Ulnar arterial/nerve pathway into the hand',landmark:'Both the ulnar nerve and the ulnar artery pass through Guyon\'s canal.',supply:'Neurovascular passage into the hand.',companion:'Ulnar artery travels with ulnar nerve at this landmark.',integration:'UE-L10/UE-L11 distal ulnar lesions; hypothenar/interosseous/adductor pollicis content.',clinical:'A hook-of-hamate/Guyon\'s-canal lesion question can integrate nerve deficits with the vessel sharing the canal.',vig:'A hook-of-hamate injury produces the distal ulnar nerve findings already taught. The instructor asks which artery shares the same canal.',q:'Which artery is present in Guyon\'s canal?',ans:'Ulnar artery'},
+{id:'bs-u23',limb:'upper',vtype:'Vein',region:'Superficial upper limb',vessel:'Cephalic vein',accent:'vein',parent:'Superficial venous drainage',landmark:'Originates on the lateral side of the dorsal venous network of the hand and drains into the axillary vein.',supply:'Superficial venous drainage to axillary vein.',integration:'Useful surface-anatomy complement to the Upper Extremity module; clearly labeled venous drainage, not arterial supply.',clinical:'Lateral side of dorsal hand network -> cephalic -> axillary vein.',vig:'A superficial vein is traced from the lateral side of the dorsal venous network of the hand to the axillary vein.',q:'Which vein is it?',ans:'Cephalic vein'},
+{id:'bs-u24',limb:'upper',vtype:'Vein',region:'Superficial upper limb',vessel:'Basilic vein',accent:'vein',parent:'Superficial venous drainage',landmark:'Originates on the medial side of the dorsal venous network of the hand and drains into the axillary vein.',supply:'Superficial venous drainage to axillary vein.',integration:'Useful surface-anatomy complement to the Upper Extremity module; clearly labeled venous drainage, not arterial supply.',clinical:'Medial side of dorsal hand network -> basilic -> axillary vein.',vig:'A superficial vein is traced from the medial side of the dorsal venous network of the hand toward the axillary vein.',q:'Which vein is it?',ans:'Basilic vein'},
+{id:'bs-l01',limb:'lower',vtype:'Artery',region:'Anterior thigh',vessel:'Femoral artery',accent:'art',parent:'Major proximal artery of the lower limb',landmark:'Shown in the gluteal/thigh vascular diagram with the profunda femoris and circumflex femoral branches.',branches:'Profunda femoris and circumflex femoral relationships are emphasized in the diagram.',supply:'Major arterial pathway of the thigh. The detailed broad thigh supply belongs to profunda femoris.',integration:'Femoral nerve lesion LE-L03 sits in the same regional anatomy, but artery and nerve must remain distinct.',clinical:'Do not infer that a femoral nerve lesion is a femoral artery lesion; use the shared region only as integration.',vig:'A thigh dissection identifies the main artery from which the profunda femoris is shown branching.',q:'Which artery is the parent vessel?',ans:'Femoral artery'},
+{id:'bs-l02',limb:'lower',vtype:'Artery branch',region:'Thigh / hip',vessel:'Profunda femoris (deep femoral) artery',accent:'art',parent:'Branch of the femoral artery',landmark:'Highlighted as the major deep arterial supply of the thigh.',branches:'Perforating branches, along with the medial and lateral circumflex femoral arteries.',supply:'Supplies the anterior thigh, medial thigh, posterior thigh, and the hip joint and head of the femur.',integration:'Integrates anterior thigh/femoral nerve muscles, medial adductors/obturator content, posterior hamstrings/sciatic divisions, and hip muscles.',clinical:'This is the broad thigh supply vessel, rather than one nerve compartment being assigned to one artery.',vig:'A vessel supplies the anterior, medial, and posterior thigh, along with the hip and head of the femur.',q:'Which artery is being described?',ans:'Profunda femoris artery'},
+{id:'bs-l03',limb:'lower',vtype:'Artery branches',region:'Posterior thigh',vessel:'Perforating branches of profunda femoris',accent:'art',parent:'Branches of profunda femoris',landmark:'Perforating branches pierce the attachment of adductor magnus to reach the posterior thigh.',branches:'Multiple perforating branches are named.',supply:'Provide the profunda femoris route to the posterior thigh in the taught diagram.',integration:'Adductor Magnus; hamstrings; posterior-thigh content.',clinical:'High-yield landmark: they \'perforate\' through the adductor magnus attachment to reach posterior thigh.',vig:'A branch from the profunda femoris reaches the posterior thigh by piercing the attachment of adductor magnus.',q:'What type of branch is this?',ans:'A perforating branch of the profunda femoris artery'},
+{id:'bs-l04',limb:'lower',vtype:'Artery branches',region:'Hip / proximal thigh',vessel:'Medial and lateral circumflex femoral arteries',accent:'art',parent:'Shown with the profunda and femoral arterial system',landmark:'Both vessels are labeled in the provided thigh vascular diagram.',branches:'Medial circumflex femoral artery; lateral circumflex femoral artery.',supply:'These vessels are labelled by name. A unique detailed territory for each was not taught.',integration:'Hip and proximal thigh integration only. Separate territories beyond what was taught are not listed here.',clinical:'Diagram-recognition row: know the names and location in the femoral/profunda system without adding outside branch details.',vig:'A practical-style image labels two circumflex femoral arteries near the proximal thigh.',q:'What are the two named circumflex femoral arteries?',ans:'Medial circumflex femoral and lateral circumflex femoral arteries'},
+{id:'bs-l05',limb:'lower',vtype:'Artery',region:'Anterior leg',vessel:'Anterior tibial artery',accent:'art',parent:'Arterial pathway of the lower leg',landmark:'Taught as the arterial supply of the anterior leg compartment.',branches:'Continues distally to the dorsalis pedis pathway on the dorsum of the foot.',supply:'Supplies the anterior compartment of the leg.',companion:'Anterior compartment is innervated by the deep fibular nerve.',integration:'Tibialis anterior; EHL; EDL; fibularis tertius; LE-L08 deep fibular lesion; LE-L01 L5 root.',clinical:'Compartment triad: anterior leg actions + deep fibular nerve + anterior tibial artery.',vig:'A patient has anterior-compartment pathology involving the same region whose muscles dorsiflex the ankle and extend the toes.',q:'Which artery supplies this compartment?',ans:'Anterior tibial artery'},
+{id:'bs-l06',limb:'lower',vtype:'Artery',region:'Dorsum of foot',vessel:'Dorsalis pedis artery',accent:'art',parent:'Distal arterial pathway from the anterior tibial circulation',landmark:'Located on the dorsum of the foot, alongside the deep fibular region taught with it.',supply:'Arterial supply landmark on dorsum of foot.',companion:'Deep fibular nerve is the nerve paired with the anterior-compartment/dorsal-foot teaching sequence; the first web space is its sensory clue in LE-L08.',integration:'LE-L08 deep fibular lesion; foot drop; first web-space sensory clue; dorsal-foot anatomy.',clinical:'Use the dorsum-of-foot location to integrate artery identification with, but not confuse it with, deep fibular nerve sensation.',vig:'On the dorsum of the foot, a named artery lies adjacent to the deep fibular territory.',q:'Which artery is it?',ans:'Dorsalis pedis artery'},
+{id:'bs-l07',limb:'lower',vtype:'Artery',region:'Posterior leg',vessel:'Posterior tibial artery',accent:'art',parent:'Arterial pathway of the lower leg',landmark:'Taught as the source of branches supplying the posterior leg compartment.',branches:'Branches supply the posterior compartment, and the posterior tibial artery sits in the tarsal tunnel sequence.',supply:'Supplies posterior leg muscles through its branches.',companion:'Posterior compartment is tibial-nerve territory; posterior tibial artery and tibial nerve appear together in the tarsal tunnel mnemonic.',integration:'Gastrocnemius; Soleus; Tibialis posterior; FDL; FHL; LE-L07 tibial lesion.',clinical:'Posterior compartment triad: plantarflexion/toe flexion + tibial nerve + posterior tibial arterial branches.',vig:'A patient is reviewing the posterior leg compartment and tarsal tunnel. The muscles are tibial-nerve innervated and receive branches from one named artery.',q:'Which artery?',ans:'Posterior tibial artery'},
+{id:'bs-l08',limb:'lower',vtype:'Neurovascular landmark',region:'Tarsal tunnel',vessel:'Posterior tibial artery + tibial nerve in tarsal tunnel',accent:'nvl',parent:'Posterior tibial neurovascular pathway',landmark:'Mnemonic order: Tom (tibialis posterior), Dick (FDL), Very (posterior tibial artery), Nervous (tibial nerve), Harry (FHL).',supply:'Neurovascular contents of the tarsal tunnel.',companion:'Posterior tibial artery lies in the taught sequence with tibial nerve.',integration:'LE-L07 Tibial nerve / tarsal tunnel; Tibialis posterior; FDL; FHL.',clinical:'The Lesions module already covers tarsal tunnel syndrome. This entry adds the vessel that travels with the nerve there.',vig:'A tarsal tunnel question uses the mnemonic \'Tom, Dick, Very Nervous Harry.\'',q:'What does \'Very\' represent?',ans:'Posterior tibial artery'},
+{id:'bs-l09',limb:'lower',vtype:'Artery branches',region:'Lateral leg',vessel:'Perforating branches of fibular artery',accent:'art',parent:'Branches of fibular artery',landmark:'The lateral compartment is supplied by perforating branches of the fibular artery and highlights that there is no separate \'lateral leg artery\' named like the anterior/posterior tibial arteries.',branches:'Perforating branches of fibular artery.',supply:'Supplies the lateral leg compartment.',companion:'Lateral compartment is innervated by the superficial fibular nerve.',integration:'Fibularis longus; Fibularis brevis; LE-L09 superficial fibular lesion; LE-L10 common fibular lesion.',clinical:'Compartment triad: eversion + superficial fibular nerve + perforating branches of fibular artery.',vig:'A learner tries to invent a \'lateral tibial artery\' for the lateral compartment. Instead, perforating branches from another vessel supply it.',q:'Which vessel supplies those perforating branches?',ans:'Fibular artery'},
+{id:'bs-l10',limb:'lower',vtype:'Vein',region:'Superficial lower limb',vessel:'Great (long) saphenous vein',accent:'vein',parent:'Superficial venous drainage',landmark:'The great, or long, saphenous vein drains into the femoral vein.',supply:'Superficial venous drainage to femoral vein.',integration:'Surface anatomy complement to lower-extremity module; clearly kept separate from arterial and nerve data.',clinical:'Great/long saphenous -> femoral vein.',vig:'A superficial lower-limb vein is followed proximally until it drains into the femoral vein.',q:'Which vein is it?',ans:'Great (long) saphenous vein'},
+{id:'bs-l11',limb:'lower',vtype:'Vein',region:'Superficial lower limb',vessel:'Small saphenous vein',accent:'vein',parent:'Superficial venous drainage',landmark:'The small saphenous vein drains into the popliteal vein.',supply:'Superficial venous drainage to popliteal vein.',integration:'Surface anatomy complement to lower-extremity module; clearly kept separate from arterial and nerve data.',clinical:'Small saphenous -> popliteal vein.',vig:'A superficial lower-limb vein is followed until it drains into the popliteal vein.',q:'Which vein is it?',ans:'Small saphenous vein'}
+]);
+
+MT.register({
+  kind:'blood',
+  id:'blood-supply',
+  title:'Blood supply',
+  subtitle:'vessels and neurovascular pairs',
+  hero:'The vessels that run alongside everything you already know.',
+  blurb:'Thirty-five vessels and vascular landmarks across both limbs, tied back to the muscles, nerves, and lesions in the other modules so the circulation sits on top of what you have already learned rather than beside it.',
+  regions:[
+    {k:'all',n:'All'},
+    {k:'upper',n:'Upper'},
+    {k:'lower',n:'Lower'},
+    {k:'artery',n:'Arterial'},
+    {k:'vein',n:'Venous'},
+    {k:'nvl',n:'With a nerve'},
+    {k:'concept',n:'Anastomosis'}
+  ],
+  cords:[
+    {k:'art',    color:'#9d3651', label:'Arteries and arterial branches', list:'named arteries and their taught branches'},
+    {k:'arch',   color:'#a86a0b', label:'Arterial arches',                list:'superficial and deep palmar arches'},
+    {k:'vein',   color:'#2c5893', label:'Venous drainage',                list:'superficial veins of the arm and leg'},
+    {k:'nvl',    color:'#1a6a60', label:'Neurovascular landmarks',        list:'points where a vessel and nerve travel together'},
+    {k:'concept',color:'#7a5c2e', label:'Anastomosis and concepts',       list:'collateral networks rather than a single vessel'}
+  ]
+});
+
+MT.dermatomes([
+{id:'dm-c01',limb:'both',dtype:'Core concept',root:'Dermatome',accent:'concept',dist:'A dermatome is a region/slice of skin supplied by cutaneous branches carrying sensory fibers from a spinal nerve/root level.',landmark:'Dermatomes are root-level sensory maps, not the same thing as named peripheral-nerve cutaneous territories.',pattern:'Cutaneous branches of spinal nerves supply a dermatome, and dermatome maps vary.',lesionLinks:'Use across UE-L01/02/03/17 and LE-L01/02 root-level lesion patterns.',existingSensory:'The Lesions module mixes root level examples with peripheral nerve examples. Use this idea to tell them apart.',trap:'Do not call every peripheral-nerve sensory loss a \'dermatome.\' Median, ulnar, radial, femoral/saphenous, tibial, and fibular territories are peripheral-nerve distributions.',integration:'Innervation Map + Lesion Master sensory columns.',vig:'A patient has numbness after a named peripheral nerve injury. A student calls the numb area \'that nerve\'s dermatome.\'',q:'What is the key terminology correction?',ans:'A dermatome is a spinal-root sensory distribution; a named peripheral nerve has a peripheral cutaneous territory.',note:'A direct definition, integrated with the Lesions module.'},
+{id:'dm-c02',limb:'both',dtype:'Development / pattern',root:'Limb rotation and dermatome pattern',accent:'concept',dist:'Upper-limb dermatomes \'wrap\' after lateral rotation; lower-limb dermatomes form a \'barberpole\' pattern after medial rotation.',landmark:'The upper limb rotates laterally about 90 degrees and the lower limb rotates medially about 90 degrees.',pattern:'Limb rotation is explicitly linked to the changed locations of dermatomes and of the flexor and extensor compartments.',lesionLinks:'Explains why limb dermatomes are not simple horizontal trunk bands.',existingSensory:'Use with all upper/lower root-level sensory patterns rather than changing any existing peripheral-nerve fields.',trap:'A dermatome\'s shape reflects development/rotation; this does not make it equivalent to a named terminal nerve territory.',integration:'Upper and Lower Extremity movement/compartment modules.',vig:'A student expects the limb dermatomes to run as straight horizontal bands like thoracic dermatomes.',q:'Which developmental idea explains why they do not?',ans:'Limb rotation: upper limb rotates laterally and its dermatomes wrap; lower limb rotates medially and forms a barberpole pattern.',note:'Directly taught pattern; map boundaries can vary.'},
+{id:'dm-u01',limb:'upper',dtype:'Dermatome',root:'C5',accent:'cerv',zones:['sh','ula'],dist:'Shoulder and upper lateral arm.',landmark:'Lateral shoulder / skin over deltoid is the strongest existing-module clue.',pattern:'Part of the upper-limb C5-T1 root pattern; dermatomes wrap around the rotated upper limb.',lesionLinks:'UE-L01; UE-L17',existingSensory:'UE-L01: lateral arm as part of C5/C6 upper-trunk pattern. UE-L17: skin over deltoid, labeled C5 dermatome.',trap:'Axillary nerve cutaneous loss over deltoid can overlap a C5 dermatome clue, but one localizes to a named peripheral nerve and the other to a root level.',integration:'Deltoid and Teres Minor on axillary nerve; upper-trunk C5/C6 content.',vig:'After shoulder dislocation, a patient has reduced sensation over the skin covering the deltoid and weak abduction beyond 15 degrees.',q:'Which dermatome is represented by this sensory landmark?',ans:'C5',note:'C5 distribution is stated directly. The lesion cross link comes from the Lesions module.'},
+{id:'dm-u02',limb:'upper',dtype:'Dermatome',root:'C6',accent:'cerv',zones:['lfa','ti'],dist:'First and second fingers, and the lateral forearm.',landmark:'Thumb/index side + lateral forearm.',pattern:'Upper-limb dermatome wraps after lateral rotation.',disc:'Clinical rule: a C6/C7 cervical disc herniation generally affects the C7 root, so a C6 dermatome symptom would not be the expected root from that disc example.',lesionLinks:'UE-L01; UE-L14; UE-L15',existingSensory:'UE-L01 includes lateral forearm and thumb in a C5/C6 upper-trunk pattern. UE-L14/15 label radial sensory findings as C6/C7 dermatomes.',trap:'Peripheral radial/median sensory territories can overlap pieces of C6 skin; use root pattern plus motor/reflex context rather than equating C6 with one terminal nerve.',integration:'Upper-trunk content; radial and median nerve sensory modules.',vig:'A patient has root-level sensory symptoms involving the lateral forearm and thumb/index side rather than only one named nerve territory.',q:'Which root dermatome is most strongly suggested?',ans:'C6',note:'Stated directly. The peripheral nerve comparison comes from the Lesions module.'},
+{id:'dm-u03',limb:'upper',dtype:'Dermatome',root:'C7',accent:'cerv',zones:['tf'],dist:'Third finger.',landmark:'The middle finger is the cleanest C7 sensory landmark.',pattern:'Upper-limb dermatome wraps after lateral rotation.',disc:'C6/C7 cervical disc herniation affects the C7 root.',lesionLinks:'UE-L02; UE-L14; UE-L15',existingSensory:'UE-L02: third-finger sensory loss with C7 root lesion. UE-L14/15 note C6/C7 dermatomal overlap for radial sensory findings.',trap:'The middle finger can be served by a terminal peripheral nerve in the hand, but the \'third finger = C7\' association is a root-level dermatome clue.',integration:'Triceps Brachii / C7 root lesion; radial nerve extension content.',vig:'A patient with a C6/C7 disc herniation has weakened elbow extension and numbness of the third finger.',q:'Which root is affected?',ans:'C7 root',note:'A direct clinical correlation, integrated with UE-L02.'},
+{id:'dm-u04',limb:'upper',dtype:'Dermatome',root:'C8',accent:'cerv',zones:['mh'],dist:'Medial/ulnar side of the hand, especially the little finger side; existing lower-trunk lesion combines C8/T1 as medial hand and medial forearm.',landmark:'Little-finger / medial-hand side is the most useful C8 map clue.',pattern:'Upper-limb dermatome wraps after lateral rotation.',lesionLinks:'UE-L03',existingSensory:'UE-L03 lower-trunk lesion: medial hand + medial forearm, explicitly labeled C8 and T1 dermatomes.',trap:'Ulnar nerve lesions also affect the medial 1.5 digits, but an ulnar nerve territory is not identical to the C8 dermatome; lower-trunk disease can involve both C8 and T1 fibers across median and ulnar nerves.',integration:'Lower trunk; ulnar nerve; intrinsic hand muscles.',vig:'A patient has a lower-trunk brachial plexus lesion with clawing and sensory loss over the medial hand/forearm.',q:'Which two root dermatomes are emphasized by the existing lesion module?',ans:'C8 and T1',note:'C8 hand location is map-based; C8/T1 combined pattern is explicit in existing lesion data.'},
+{id:'dm-u05',limb:'upper',dtype:'Dermatome',root:'T1',accent:'thor',zones:['maf'],dist:'A medial strip of the upper limb and forearm; existing lower-trunk lesion combines C8/T1 as medial hand and medial forearm.',landmark:'Medial forearm is the strongest existing-module T1 clue.',pattern:'Upper-limb dermatome wraps after lateral rotation.',lesionLinks:'UE-L03',existingSensory:'UE-L03 lower-trunk lesion: medial hand + medial forearm, explicitly labeled C8 and T1 dermatomes.',trap:'Do not equate T1 with the ulnar nerve. The lower trunk contains C8/T1 fibers that distribute into multiple terminal nerves.',integration:'Lower trunk; median and ulnar intrinsic-hand contributions.',vig:'A thoracic-outlet/lower-trunk pattern causes medial forearm sensory symptoms plus widespread intrinsic hand weakness.',q:'Which root dermatome is particularly associated with the medial-forearm side of that C8/T1 pattern?',ans:'T1',note:'T1 distribution is map-based; combined C8/T1 wording is explicit in existing lesion module.'},
+{id:'dm-l01',limb:'lower',dtype:'Dermatome',root:'L2',accent:'lumb',zones:['apt'],dist:'Anterior proximal thigh.',landmark:'Upper/anterior thigh.',pattern:'Lower-limb dermatomes form a barberpole pattern after medial rotation.',existingSensory:'No dedicated L2 root-lesion row exists in the current Lesion Master.',trap:'Do not substitute the lateral femoral cutaneous nerve territory (anterolateral thigh) for an L2 dermatome; named nerve and root maps are different concepts.',integration:'Hip and thigh muscles with L2 contributions appear throughout the Lower extremity module. This entry stays focused on root level sensation.',vig:'A learner is identifying the proximal anterior thigh band on the lower limb dermatome map.',q:'Which lumbar dermatome is shown there?',ans:'L2',note:'Map based entry. Exact borders vary between people.'},
+{id:'dm-l02',limb:'lower',dtype:'Dermatome',root:'L3',accent:'lumb',zones:['adt'],dist:'Anterior thigh, progressing toward the knee region.',landmark:'Anterior/distal thigh-knee region.',pattern:'Lower-limb dermatome barberpole pattern after medial rotation.',existingSensory:'No dedicated L3 root-lesion row exists in the current Lesion Master.',trap:'Femoral nerve sensory loss involves anterior thigh/medial leg in the existing lesion module, but that is a peripheral-nerve distribution rather than an L3-only dermatome.',integration:'Quadriceps/femoral nerve content provides motor context but should not redefine the dermatome.',vig:'A practical asks for the root-level sensory band on the anterior thigh approaching the knee, between the more proximal L2 and the L4 medial-leg pattern.',q:'Which dermatome is being tested?',ans:'L3',note:'Map based entry. Exact borders vary between people.'},
+{id:'dm-l03',limb:'lower',dtype:'Dermatome',root:'L4',accent:'lumb',zones:['kn','mll'],dist:'Knee and medial lower leg.',landmark:'Medial lower leg is the clearest L4 landmark; knee is also listed.',pattern:'Lower-limb dermatome barberpole pattern after medial rotation.',disc:'Root level is distinguished by the disc relationship. The L4/L5 disc affects L5, not L4.',existingSensory:'No dedicated L4 root-lesion row exists; LE-L03 femoral lesion has medial-leg sensory loss through a peripheral nerve pathway.',trap:'Medial leg can be a saphenous/femoral peripheral nerve territory, so \'medial leg\' alone does not automatically equal an L4 root lesion.',integration:'Femoral/saphenous sensory content; quadriceps/patellar-reflex context.',vig:'A patient has isolated root-pattern sensory symptoms centered on the knee and medial lower leg.',q:'Which dermatome is associated with it?',ans:'L4',note:'Stated directly.'},
+{id:'dm-l04',limb:'lower',dtype:'Dermatome',root:'L5',accent:'lumb',zones:['lt','all','df'],dist:'Lateral thigh and anterolateral leg, dorsum of foot, toes 1 to 3, with emphasis on the dorsum of the foot and the big toe region.',landmark:'Dorsum of foot / big toe.',pattern:'Lower-limb dermatome barberpole pattern after medial rotation.',disc:'L4/L5 disc herniation generally affects the L5 root.',lesionLinks:'LE-L01',existingSensory:'LE-L01 L5: dorsum of foot, lateral leg, first web space; foot drop from dorsiflexion/toe-extension weakness.',trap:'Deep fibular nerve sensory loss is especially first web space; superficial fibular nerve covers much of the dorsum excluding first web space. Those are peripheral nerve territories nested within/overlapping the broader L5 root pattern.',integration:'Tibialis anterior, EHL, EDL, fibularis tertius; LE-L08 and LE-L09 are key peripheral-nerve contrasts.',vig:'A patient with an L4/L5 disc herniation has foot drop and sensory change over the dorsum of the foot/big-toe region.',q:'Which root is most likely affected?',ans:'L5',note:'Stated directly, along with the disc rule. The peripheral nerve contrast comes from the Lesions module.'},
+{id:'dm-l05',limb:'lower',dtype:'Dermatome',root:'S1',accent:'sacr',zones:['plt','pll','lf'],dist:'Posterolateral thigh and leg, lateral foot, lateral sole, and the fifth toe.',landmark:'Lateral foot / fifth toe.',pattern:'Lower-limb dermatome barberpole pattern after medial rotation.',disc:'L5/S1 disc herniation generally affects the S1 root.',lesionLinks:'LE-L02',existingSensory:'LE-L02 S1: lateral foot, posterior leg, lateral heel with weak plantar flexion.',trap:'Tibial nerve lesions produce posterior-leg/plantar-foot sensory changes, while superficial fibular nerve supplies dorsum/lateral leg; neither single named nerve equals the entire S1 dermatome.',integration:'Gastrocnemius, Soleus, Fibularis longus/brevis; tibial and superficial fibular nerve content.',vig:'A patient with an L5/S1 disc herniation has weak plantar flexion and numbness along the lateral foot.',q:'Which root is most likely affected?',ans:'S1',note:'Stated directly, along with the disc rule.'},
+{id:'dm-l06',limb:'lower',dtype:'Dermatome',root:'S2',accent:'sacr',zones:['pt'],dist:'Posterior thigh region.',landmark:'Posterior thigh.',pattern:'Lower-limb dermatome barberpole pattern after medial rotation.',existingSensory:'No dedicated S2 root-lesion row exists in the current Lesion Master.',trap:'Posterior-thigh location should not be equated with the tibial division of the sciatic nerve; motor nerve supply and dermatome are different maps.',integration:'Hamstrings/sciatic division content can provide regional context only.',vig:'A learner points to the posterior thigh band on the dermatome map.',q:'Which sacral dermatome is being identified?',ans:'S2',note:'Map based entry. Exact borders vary between people.'},
+{id:'dm-x01',limb:'upper',dtype:'Clinical integration',root:'C6/C7 disc -> C7 root',accent:'clin',dist:'Expected sensory clue: C7 pattern, especially the third finger.',landmark:'Third finger.',pattern:'A posterolateral disc herniation affects the root traversing toward the next foramen.',disc:'C6/C7 cervical disc herniation -> C7 root.',lesionLinks:'UE-L02',existingSensory:'UE-L02: third finger sensory loss + weak elbow extension/triceps.',trap:'Do not answer \'C6 root\' just because the disc is named C6/C7.',integration:'Triceps Brachii / C7 root.',vig:'A patient has a C6/C7 disc herniation, weakened elbow extension, and numbness of the third finger.',q:'Which nerve root is compressed?',ans:'C7',note:'An explicit clinical correlation.'},
+{id:'dm-x02',limb:'lower',dtype:'Clinical integration',root:'L4/L5 disc -> L5 root',accent:'clin',dist:'Expected sensory clue: L5 pattern, especially dorsum of foot/big-toe region.',landmark:'Dorsum of foot / big toe.',pattern:'The L4 nerve has already exited while the L5 root is still traversing to its foramen.',disc:'L4/L5 disc herniation -> L5 root.',lesionLinks:'LE-L01',existingSensory:'LE-L01: L5 foot drop with dorsum-of-foot/lateral-leg/first-web-space sensory findings.',trap:'Differentiate the root lesion from a common/deep fibular peripheral nerve lesion by considering the full root pattern and proximal context.',integration:'L5 dorsiflexion/toe extension muscle pattern in existing lower-extremity content.',vig:'A patient with an L4/L5 posterolateral disc herniation develops foot drop and dorsal-foot sensory change.',q:'Which root is most likely affected?',ans:'L5',note:'An explicit disc rule, integrated with LE-L01.'},
+{id:'dm-x03',limb:'lower',dtype:'Clinical integration',root:'L5/S1 disc -> S1 root',accent:'clin',dist:'Expected sensory clue: S1 pattern, especially lateral foot, with plantar-flexion weakness.',landmark:'Lateral foot / fifth-toe side.',pattern:'The same traversing root logic applies at the lumbosacral level.',disc:'L5/S1 disc herniation -> S1 root.',lesionLinks:'LE-L02',existingSensory:'LE-L02: S1 lateral-foot/posterior-leg/lateral-heel sensory pattern with weak plantar flexion.',trap:'Do not localize solely to tibial nerve just because plantar flexion is weak; the disc level plus root-pattern sensory findings indicate S1.',integration:'Gastrocnemius/Soleus and fibularis longus/brevis in the existing lower-extremity module.',vig:'A patient with an L5/S1 disc herniation has weak plantar flexion and lateral-foot sensory loss.',q:'Which root is most likely affected?',ans:'S1',note:'An explicit disc rule, integrated with LE-L02.'}
+],[
+{k:'sh',limb:'upper',label:'Shoulder'},
+{k:'ula',limb:'upper',label:'Upper lateral arm'},
+{k:'maf',limb:'upper',label:'Medial arm and forearm strip'},
+{k:'lfa',limb:'upper',label:'Lateral forearm'},
+{k:'ti',limb:'upper',label:'Thumb and index finger'},
+{k:'tf',limb:'upper',label:'Third finger'},
+{k:'mh',limb:'upper',label:'Medial hand and little finger'},
+{k:'apt',limb:'lower',label:'Anterior proximal thigh'},
+{k:'adt',limb:'lower',label:'Anterior thigh toward the knee'},
+{k:'lt',limb:'lower',label:'Lateral thigh'},
+{k:'plt',limb:'lower',label:'Posterolateral thigh'},
+{k:'pt',limb:'lower',label:'Posterior thigh'},
+{k:'kn',limb:'lower',label:'Knee'},
+{k:'mll',limb:'lower',label:'Medial lower leg'},
+{k:'all',limb:'lower',label:'Anterolateral leg'},
+{k:'pll',limb:'lower',label:'Posterolateral leg'},
+{k:'df',limb:'lower',label:'Dorsum of foot, toes 1 to 3'},
+{k:'lf',limb:'lower',label:'Lateral foot, lateral sole, fifth toe'}
+]);
+
+MT.register({
+  kind:'derm',
+  id:'dermatomes',
+  title:'Dermatomes',
+  subtitle:'root level sensation',
+  hero:'Which root you feel it with.',
+  blurb:'Sixteen entries covering the root distributions, the developmental pattern that explains their shape, and the disc correlations. Each one is set beside the peripheral nerve territory it is most often confused with.',
+  regions:[
+    {k:'all',n:'All'},
+    {k:'upper',n:'Upper'},
+    {k:'lower',n:'Lower'},
+    {k:'roots',n:'Roots'},
+    {k:'concept',n:'Concepts'},
+    {k:'clinical',n:'Clinical'}
+  ],
+  cords:[
+    {k:'concept',color:'#7a5c2e', label:'Concept and development', list:'what a dermatome is, and why limb dermatomes are shaped the way they are'},
+    {k:'cerv',   color:'#66499b', label:'Cervical roots',          list:'C5 to C8'},
+    {k:'thor',   color:'#9d3651', label:'Thoracic root',           list:'T1'},
+    {k:'lumb',   color:'#a86a0b', label:'Lumbar roots',            list:'L2 to L5'},
+    {k:'sacr',   color:'#1a6a60', label:'Sacral roots',            list:'S1 and S2'},
+    {k:'clin',   color:'#2c5893', label:'Clinical correlations',   list:'disc level to affected root'}
   ]
 });
 
